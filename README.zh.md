@@ -97,6 +97,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | 工具 | 作用 |
 |---|---|
 | `gh_tag_list` | 列出 tag 及其 commit SHA（只读）。 |
+| `gh_tag_get` | 按名称读取单个 tag：commit SHA 与对象类型（只读）。 |
 | `gh_tag_create` | 创建 tag；带 `message` 时创建附带注释的 tag。 |
 | `gh_tag_delete` | 删除 tag（需要 `confirm: true`）。 |
 
@@ -174,6 +175,17 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_trending` | 近期创建的热门仓库，可按语言筛选（消耗搜索配额）。 |
 | `gh_commits` | 近期提交，可按时间与分支过滤。 |
 | `gh_help` | 本插件的全部工具，按领域分组，由注册表生成，不会过期。 |
+
+### 环境、部署与矩阵
+
+| 工具 | 作用 |
+|---|---|
+| `gh_environment_list` | 部署环境及其保护规则和等待计时（只读）。 |
+| `gh_deployment_list` | 按环境、ref、sha 或任务筛选部署（只读）。 |
+| `gh_deployment_status_list` | 单个部署的状态列表（只读）。 |
+| `gh_deployment_create` | 为 ref 创建部署。 |
+| `gh_deployment_status_create` | 为部署添加状态。 |
+| `gh_matrix_status` | 组织仓库矩阵：release、npm 版本、CI 与 issue。`refresh: true` 会先清空缓存。 |
 
 ### 文件与分支
 

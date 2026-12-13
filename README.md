@@ -100,6 +100,7 @@ the current version: creating older releases afterwards otherwise moves “Lates
 | Tool | What it does |
 |---|---|
 | `gh_tag_list` | List tags with their commit SHAs (read-only). |
+| `gh_tag_get` | Read one tag ref by name with its commit SHA and object type (read-only). |
 | `gh_tag_create` | Create a tag — lightweight, or annotated when `message` is given. |
 | `gh_tag_delete` | Delete a tag (requires `confirm: true`). |
 
@@ -173,6 +174,17 @@ published because it is part of the package.
 | `gh_trending` | Recently created repositories by stars, optionally filtered by language (uses the search quota). |
 | `gh_commits` | Recent commits, optionally since a timestamp and on a specific branch. |
 | `gh_help` | Every tool of this plugin, grouped by area, built from the registrations so it cannot go stale. |
+
+### Environments, deployments and matrix
+
+| Tool | What it does |
+|---|---|
+| `gh_environment_list` | Deployment environments with protection rules and wait timers (read-only). |
+| `gh_deployment_list` | Deployments filtered by environment, ref, sha or task (read-only). |
+| `gh_deployment_status_list` | Statuses of one deployment (read-only). |
+| `gh_deployment_create` | Create a deployment for a ref. |
+| `gh_deployment_status_create` | Add a status to a deployment. |
+| `gh_matrix_status` | Organization repository matrix: release, npm version, CI and issues. `refresh: true` drops the cache before querying. |
 
 ### Files and branches
 
