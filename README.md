@@ -66,6 +66,7 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `timeoutMs` | `30000` | Per-request timeout. |
 | `maxRetries` | `2` | Retries for a failed read (never for a write). |
 | `reviewRulesJson` | *(empty)* | Review-rule overrides as JSON: `sensitivePaths`, `sensitiveSeverity`, `attentionPaths`, `migrationPaths`, `testsRequired`, `sourcePatterns`, `testPatterns`, `largeDiffLines`. |
+| `reviewPreset` | `default` | Review profile preset: `default`, `dsh-plugin`, `security-strict` or `frontend-ui`. Repository `.github/dsh-review.json` overrides it. |
 | `reviewJobTimeoutMs` | `120000` | How long a background review job may run. |
 | `prSummaryLocale` | `en` | Default language for generated PR summaries and triage drafts: `en`, `zh` or `ru`. |
 | `cacheTtlMs` | `60000` | How long a read is served from the in-memory cache. Writes always go to the network and clear it. Set `0` to switch the cache off. |
@@ -75,6 +76,9 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `showActionsHealth` | `true` | Show the Health & Caches toggle and CI metrics in the Actions tab. |
 | `showSecurityFixButton` | `true` | Show the Fix with Agent button and remediation summary in the Security tab. |
 | `showHygieneMode` | `true` | Show the Status / Hygiene mode switch and Only with issues filter in the Matrix tab. |
+| `showAutoMergeBadge` | `true` | Show Auto-merge and In Queue badges in the PR review workspace. |
+| `showReviewChecklist` | `true` | Show the collapsible Review Checklist and active profile in the PR review workspace. |
+| `showShareGistButton` | `true` | Show Share as Gist buttons in CI diagnostics and Changelog preview. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
 | `guidanceText` | *(empty)* | Replace that paragraph with your own text. |
 | `oauthClientId` | the public `gh` CLI application | OAuth application used by `gh_auth_login`. |
@@ -126,10 +130,11 @@ a single confirmation cannot make those safe.
 | `gh_search` | Search issues and PRs with GitHub search syntax (separate quota). |
 | `pr_create`, `pr_update` | Open a pull request from a head branch; edit title, body, state or base. |
 | `pr_merge` | Merge a PR (merge/squash/rebase), optionally deleting the head branch. |
-| `gh_review` | One review pack: metadata, areas, capped diff, comments, CI rollup and deterministic findings (secrets, migrations, CI config, source without tests, large diff). |
+| `gh_pr_auto_merge` | Enable, disable or enqueue auto-merge for a PR through GraphQL (`action`: `enable`, `disable`, `enqueue`; `mergeMethod`: `MERGE`, `SQUASH`, `REBASE`; requires `confirm: true`). Returns structured errors when Auto-Merge or Merge Queue is disabled. |
+| `gh_review` | One review pack: metadata, areas, capped diff, comments, CI rollup, deterministic findings (secrets, migrations, CI config, source without tests, large diff) and a structured `checklist` computed from the active review profile and `.github/dsh-review.json`. |
 | `review_post` | Publish a review as one summary comment, or as line-anchored inline comments. |
 | `gh_checks` | Check runs, legacy statuses and one rollup verdict for a commit. |
-| `ci_run` | One-shot review of a PR with a rule-based verdict. |
+| `ci_run` | One-shot review of a PR with a rule-based verdict, active profile metadata and a structured checklist. |
 | `pr_review_threads` | List review discussion threads with comments and resolution status (read-only). |
 | `pr_thread_reply` | Reply to a review discussion thread by threadId or commentId (requires `confirm: true`). |
 | `pr_thread_resolve` | Mark a review discussion thread resolved or unresolved (requires `confirm: true`). |
@@ -194,6 +199,19 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_package_versions` | List package versions with container tags, created date and untagged flag. |
 | `gh_package_version_delete` | Delete one package version by id (requires `confirm: true`; token needs `delete:packages`). |
 | `gh_package_prune_untagged` | Dry-run by default; delete untagged container versions older than N days only with `dryRun: false` and `confirm: true`; tagged versions are never touched. |
+
+### GitHub Gists
+
+| Tool | What it does |
+|---|---|
+| `gh_gist_list` | List Gists of the authenticated user with id, description, visibility, files and URLs. |
+| `gh_gist_get` | Read a Gist with content capped at 100 KB (`truncated: true` when larger). |
+| `gh_gist_create` | Create a secret Gist by default (public only with explicit `isPublic: true`); secrets are redacted from every file before upload; requires `confirm: true`. |
+| `gh_gist_update` | Update a Gist description or files with the same secret redaction; requires `confirm: true`. |
+
+The panel's **Share as Gist** button in CI diagnostics and Changelog preview creates a secret Gist
+through `POST /dsh-github-ops/gist` (trusted write only), redacts tokens and private keys, copies the
+link to the clipboard and shows a toast notification.
 
 ### Environments, deployments and matrix
 
@@ -344,17 +362,18 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.29) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.30) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.29 UI acceptance: settings switches, Security remediation plan and Matrix Hygiene](media/visual-verification.png)
+![GitHub ops 0.6.30 UI acceptance: settings switches, PR Auto-merge badges and Review Checklist, Share as Gist](media/visual-verification.png)
 
-What the picture shows: the settings card with the new switches (`showSecurityFixButton`,
-`showHygieneMode`) and installed version 0.6.29; the Security tab **Fix with Agent** button with
-the Dependabot remediation plan (patched version 4.17.21, manifest, existing PR #12, recommended
-steps and copied prompt feedback); and Matrix **Hygiene** mode with 0–100% scores, severity
-badges including an `unknown` check, and the Only with issues filter. Panel states use demo
-repository/alert/hygiene data on the test contour; all frames come from the exact candidate.
+What the picture shows: the settings card with `reviewPreset` and the new switches
+(`showAutoMergeBadge`, `showReviewChecklist`, `showShareGistButton`) plus installed version
+0.6.30; the PR Review Workspace with **Auto-merge** and **In Queue** badges and the expanded
+**Review Checklist** (profile `dsh-plugin · repo`, pass/warn statuses); and **Share as Gist**
+in both Changelog preview and CI diagnostics with the created secret Gist link, copied link and
+auto-dismissing toast. Panel states use demo repository/PR/CI data on the test contour; all
+frames come from the exact candidate.
 
 ## License
 

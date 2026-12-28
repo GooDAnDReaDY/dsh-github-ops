@@ -63,6 +63,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `timeoutMs` | `30000` | 单次请求超时。 |
 | `maxRetries` | `2` | 读取失败时的重试次数（写入不重试）。 |
 | `reviewRulesJson` | 空 | 以 JSON 覆盖评审规则：`sensitivePaths`、`sensitiveSeverity`、`attentionPaths`、`migrationPaths`、`testsRequired`、`sourcePatterns`、`testPatterns`、`largeDiffLines`。 |
+| `reviewPreset` | `default` | 评审规则预设：`default`、`dsh-plugin`、`security-strict` 或 `frontend-ui`。仓库的 `.github/dsh-review.json` 会覆盖它。 |
 | `reviewJobTimeoutMs` | `120000` | 后台评审任务的最长运行时间。 |
 | `prSummaryLocale` | `en` | 生成 PR 摘要与外部 issue 草稿的默认语言：`en`、`zh` 或 `ru`。 |
 | `cacheTtlMs` | `60000` | 读取结果在内存缓存中的存活时间。写入始终访问网络并清空缓存；设为 `0` 关闭缓存。 |
@@ -72,6 +73,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showActionsHealth` | `true` | 在 Actions 标签页显示 Health & Caches 开关与 CI 指标。 |
 | `showSecurityFixButton` | `true` | 在安全标签页显示 Fix with Agent 按钮与修复摘要。 |
 | `showHygieneMode` | `true` | 在矩阵标签页显示 Status / Hygiene 模式切换和 Only with issues 过滤器。 |
+| `showAutoMergeBadge` | `true` | 在 PR 审查工作区显示 Auto-merge 和 In Queue 标记。 |
+| `showReviewChecklist` | `true` | 在 PR 审查工作区显示可折叠的 Review Checklist 与当前配置。 |
+| `showShareGistButton` | `true` | 在 CI 诊断和更新日志预览中显示 Share as Gist 按钮。 |
 | `guidance` | `true` | 在系统提示中加入一段关于本插件的简短说明。 |
 | `guidanceText` | *(空)* | 用自定义文本替换该说明。 |
 | `oauthClientId` | 公开的 `gh` CLI 应用 | `gh_auth_login` 使用的 OAuth 应用。 |
@@ -122,10 +126,11 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_search` | 使用 GitHub 搜索语法检索 issue 与 PR（独立配额）。 |
 | `pr_create`、`pr_update` | 从 head 分支创建 PR；修改标题、正文、状态或目标分支。 |
 | `pr_merge` | 合并 PR（merge/squash/rebase），可选择删除 head 分支。 |
-| `gh_review` | 一个完整评审包：元数据、涉及范围、限量 diff、评论、CI 汇总与确定性发现（密钥、迁移、CI 配置、改源码未改测试、超大 diff）。 |
 | `review_post` | 发布评审：一条汇总评论，或按行内联评论。 |
+| `gh_pr_auto_merge` | 通过 GraphQL 启用、禁用或将 PR 加入自动合并队列（`action`: `enable`、`disable`、`enqueue`；`mergeMethod`: `MERGE`、`SQUASH`、`REBASE`；需要 `confirm: true`）。若仓库未启用 Auto-Merge 或 Merge Queue，返回结构化错误。 |
+| `gh_review` | PR 审查包：元数据、区域、截断 diff、评论、CI 以及基于当前配置和 `.github/dsh-review.json` 的确定性发现与 `checklist`。 |
 | `gh_checks` | 某个提交的 check runs、旧式状态与统一结论。 |
-| `ci_run` | 对 PR 做一次性评审并给出基于规则的结论。 |
+| `ci_run` | 对 PR 做一次性评审，返回基于规则的结论、当前配置信息与结构化 checklist。 |
 | `pr_review_threads` | 列出代码审查讨论主题及其评论与解决状态（只读）。 |
 | `pr_thread_reply` | 按 threadId 或 commentId 回复审查主题评论（需要 `confirm: true`）。 |
 | `pr_thread_resolve` | 标记代码审查主题为已解决或重新打开（需要 `confirm: true`）。 |
@@ -196,6 +201,18 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_package_versions` | 列出包版本，包含容器标签、创建时间与 untagged 标记。 |
 | `gh_package_version_delete` | 按 id 删除包版本（需要 `confirm: true`；令牌需要 `delete:packages`）。 |
 | `gh_package_prune_untagged` | 默认 dry-run；仅在 `dryRun: false` 且 `confirm: true` 时删除超过 N 天的 untagged 容器版本；绝不删除带标签的版本。 |
+
+### GitHub Gists
+
+| 工具 | 作用 |
+|---|---|
+| `gh_gist_list` | 列出当前用户的 Gist：id、描述、可见性、文件与链接。 |
+| `gh_gist_get` | 读取 Gist，输出上限 100 KB（超出时 `truncated: true`）。 |
+| `gh_gist_create` | 默认创建 secret Gist（仅显式 `isPublic: true` 时为公开）；上传前从每个文件清除密钥；需要 `confirm: true`。 |
+| `gh_gist_update` | 更新 Gist 描述或文件，同样清除密钥；需要 `confirm: true`。 |
+
+面板中 CI 诊断与更新日志预览的 **Share as Gist** 按钮通过 `POST /dsh-github-ops/gist`（仅可信写入）
+创建 secret Gist，清除令牌与私钥，复制链接到剪贴板并显示 toast 通知。
 
 ### 环境、部署与矩阵
 

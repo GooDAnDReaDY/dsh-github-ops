@@ -65,6 +65,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `timeoutMs` | `30000` | Таймаут одного запроса. |
 | `maxRetries` | `2` | Повторы для неудачного чтения (запись не повторяется). |
 | `reviewRulesJson` | пусто | Переопределение правил ревью в JSON: `sensitivePaths`, `sensitiveSeverity`, `attentionPaths`, `migrationPaths`, `testsRequired`, `sourcePatterns`, `testPatterns`, `largeDiffLines`. |
+| `reviewPreset` | `default` | Пресет правил ревью: `default`, `dsh-plugin`, `security-strict` или `frontend-ui`. Файл `.github/dsh-review.json` репозитория его переопределяет. |
 | `reviewJobTimeoutMs` | `120000` | Сколько может работать фоновая задача ревью. |
 | `prSummaryLocale` | `en` | Язык по умолчанию для PR summary и черновиков триажа: `en`, `zh` или `ru`. |
 | `cacheTtlMs` | `60000` | Сколько живёт прочитанное в кэше. Записи всегда идут в сеть и сбрасывают кэш. `0` выключает кэш. |
@@ -74,6 +75,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showActionsHealth` | `true` | Показывать переключатель и метрики Health & Caches во вкладке Actions. |
 | `showSecurityFixButton` | `true` | Показывать кнопку Fix with Agent и сводку плана во вкладке Security. |
 | `showHygieneMode` | `true` | Показывать переключатель Status / Hygiene и фильтр Only with issues во вкладке Matrix. |
+| `showAutoMergeBadge` | `true` | Показывать бейджи Auto-merge и In Queue в PR Review Workspace. |
+| `showReviewChecklist` | `true` | Показывать сворачиваемый Review Checklist и активный профиль в PR Review Workspace. |
+| `showShareGistButton` | `true` | Показывать кнопки Share as Gist в диагностике CI и предпросмотре Changelog. |
 | `guidance` | `true` | Добавлять короткий абзац о плагине в системный промпт. |
 | `guidanceText` | *(пусто)* | Заменить этот абзац своим текстом. |
 | `oauthClientId` | публичное приложение `gh` CLI | OAuth-приложение, которым пользуется `gh_auth_login`. |
@@ -125,10 +129,11 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_search` | Поиск issues и PR синтаксисом GitHub (отдельная квота). |
 | `pr_create`, `pr_update` | Открыть PR из head-ветки; правка заголовка, тела, состояния, базовой ветки. |
 | `pr_merge` | Слияние PR (merge/squash/rebase) с опциональным удалением head-ветки. |
-| `gh_review` | Один обзорный пакет: метаданные, области, дифф с лимитом, комменты, сводка CI и детерминированные находки (секреты, миграции, CI-конфиг, изменения в исходниках без тестов, крупный дифф). |
 | `review_post` | Публикация обзора: сводный комментарий или построчные inline-замечания. |
+| `gh_pr_auto_merge` | Включает, выключает или ставит PR в очередь автослияния через GraphQL (`action`: `enable`, `disable`, `enqueue`; `mergeMethod`: `MERGE`, `SQUASH`, `REBASE`; нужно `confirm: true`). При отключённых Auto-Merge или Merge Queue возвращает структурированную ошибку. |
+| `gh_review` | Обзор PR: метаданные, области, diff с лимитом, комментарии, CI и детерминированные находки с `checklist` по активному профилю и `.github/dsh-review.json`. |
 | `gh_checks` | Check-runs, статусы коммита и единый вердикт. |
-| `ci_run` | Одноразовый обзор PR с вердиктом по правилам. |
+| `ci_run` | Одноразовый обзор PR с вердиктом по правилам, активным профилем и структурированным checklist. |
 | `pr_review_threads` | Список тредов обсуждений ревью со статусом разрешения (только чтение). |
 | `pr_thread_reply` | Ответ в тред обсуждения по threadId или commentId (нужно `confirm: true`). |
 | `pr_thread_resolve` | Пометка треда ревью разрешенным или повторное открытие (нужно `confirm: true`). |
@@ -200,6 +205,19 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_package_versions` | Версии пакета с тегами контейнера, датой создания и флагом untagged. |
 | `gh_package_version_delete` | Удалить версию пакета по id (нужно `confirm: true`; токену нужен `delete:packages`). |
 | `gh_package_prune_untagged` | По умолчанию dry-run; удаление untagged-версий старше N дней только при `dryRun: false` и `confirm: true`; тегированные версии не трогаются. |
+
+### GitHub Gists
+
+| Инструмент | Что делает |
+|---|---|
+| `gh_gist_list` | Список Gist пользователя: id, описание, видимость, файлы и ссылки. |
+| `gh_gist_get` | Чтение Gist с ограничением вывода 100 КБ (`truncated: true` при превышении). |
+| `gh_gist_create` | Создаёт secret Gist по умолчанию (публичный только при явном `isPublic: true`); перед отправкой вычищает секреты из каждого файла; нужно `confirm: true`. |
+| `gh_gist_update` | Обновляет описание или файлы Gist с той же очисткой секретов; нужно `confirm: true`. |
+
+Кнопка **Share as Gist** в диагностике CI и предпросмотре Changelog создаёт secret Gist через
+`POST /dsh-github-ops/gist` (только доверенная запись), вычищает токены и ключи, копирует ссылку
+в буфер обмена и показывает toast-уведомление.
 
 ### Окружения, деплойменты и матрица
 

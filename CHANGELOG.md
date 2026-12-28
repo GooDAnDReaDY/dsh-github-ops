@@ -1,3 +1,15 @@
+## 0.6.30 (2026-12-28)
+
+### Added
+- **Auto-Merge and Merge Queue (#170)**: `enablePrAutoMerge`, `disablePrAutoMerge`, `enqueuePr` through GitHub GraphQL with `confirm: true` guards, merge-method validation and structured errors when Auto-Merge or Merge Queue is disabled in the repository; `getPull`/`listPulls` and PR details expose `autoMergeRequest` and `mergeQueueEntry`; tool `gh_pr_auto_merge` (`enable | disable | enqueue`); Auto-merge / In Queue badges in the PR review workspace, gated by `showAutoMergeBadge`.
+- **Repository review profiles and checklist (#171)**: built-in presets `default`, `dsh-plugin`, `security-strict`, `frontend-ui`; `loadRepoReviewRules` layers preset, global `reviewRulesJson` and `.github/dsh-review.json` with caching, safe validation (pattern length/count limits, ReDoS-safe globs), silent 404 fallback and warnings for broken or unsafe config; `reviewPreset` setting; `reviewPull` / `ci_run` return structured `checklist`; collapsible Review Checklist with active profile in the PR review workspace, gated by `showReviewChecklist`.
+- **GitHub Gists and Share as Gist (#172)**: `lib/tools/gists.js` (`listGists`, `getGist`, `createGist`, `updateGist`) with secret-by-default creation, strict `confirm: true`, 100 KB output cap with `truncated`, and secret/token/private-key redaction before upload; tools `gh_gist_list`, `gh_gist_get`, `gh_gist_create`, `gh_gist_update` with presentation hooks; write route `POST /dsh-github-ops/gist` behind `getWriteRejectionStatus`, secret-only; **Share as Gist** buttons with clipboard copy and toast in CI diagnostics and Changelog preview, gated by `showShareGistButton`; `gist` scope diagnostics in token audit.
+
+### Fixed (audit release 4)
+- Auto-merge and merge queue state fetch errors now return structured `ok: false` responses; queue-disabled detection no longer depends on `mergeQueueEnabled`, closed PRs are refused and mutation errors map to `merge-queue-disabled` / `merge-queue-failed` (#236).
+- `.github/dsh-review.json` cache is bounded (200 entries) and expires after 5 minutes (#237).
+- Share as Gist toast auto-dismisses after 5 seconds with timer cleanup, and success is shown only after the clipboard write resolves; added "created" toast fallback when clipboard is unavailable (#238).
+
 ## 0.6.29 (2026-12-28)
 
 ### Added
