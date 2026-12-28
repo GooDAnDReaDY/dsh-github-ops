@@ -70,6 +70,9 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `prSummaryLocale` | `en` | Default language for generated PR summaries and triage drafts: `en`, `zh` or `ru`. |
 | `cacheTtlMs` | `60000` | How long a read is served from the in-memory cache. Writes always go to the network and clear it. Set `0` to switch the cache off. |
 | `interceptLinks` | `false` | Let a `github.com` link clicked in the conversation record which repository the Source Control tab and the panel should follow. The link always opens in the browser either way. |
+| `showWorktreeButton` | `true` | Show the Open in Worktree button and inline confirmation form in the PR Review Workspace. |
+| `showProjectsTab` | `true` | Show the Projects v2 tab and scope diagnostics in the sidebar GitHub panel. |
+| `showActionsHealth` | `true` | Show the Health & Caches toggle and CI metrics in the Actions tab. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
 | `guidanceText` | *(empty)* | Replace that paragraph with your own text. |
 | `oauthClientId` | the public `gh` CLI application | OAuth application used by `gh_auth_login`. |
@@ -128,6 +131,7 @@ a single confirmation cannot make those safe.
 | `pr_review_threads` | List review discussion threads with comments and resolution status (read-only). |
 | `pr_thread_reply` | Reply to a review discussion thread by threadId or commentId (requires `confirm: true`). |
 | `pr_thread_resolve` | Mark a review discussion thread resolved or unresolved (requires `confirm: true`). |
+| `gh_pr_worktree_checkout` | Fetch a PR head (including forks via `refs/pull/<n>/head`) into an isolated git worktree (requires `confirm: true`). |
 | `gh_triage_external_issues` | Scan external GitHub issues and draft (or create with `sync: true` and `confirm: true`) canonical Gitea issues. Gitea access resolves from the DSH credential or `GITEA_TOKEN`, never a host path. |
 | `gh_issue_mirror_sync` | Bi-directional comment/state mirror between a GitHub issue and a Gitea issue (preview by default; mutations need `confirm: true`). |
 
@@ -152,6 +156,9 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_run_logs` | Returns the logs archive URL: GitHub answers with a redirect to a zip, which is not pulled into the conversation. |
 | `gh_run_dispatch` | Trigger a workflow_dispatch event with inputs (requires `confirm: true`). |
 | `gh_run_log_summary` | Compact failed step log summary with stripped ANSI codes and masked secrets (read-only). |
+| `gh_actions_health` | CI health analytics: success rate, flaky commits/branches, P50/P95 duration trend, top failing workflows/jobs (read-only). |
+| `gh_actions_caches` | List Actions caches with usage summary (MB / 10 GB limit) (read-only). |
+| `gh_actions_cache_delete` | Delete an Actions cache by id or key (requires `confirm: true`). |
 
 ### Repository settings
 
@@ -201,6 +208,15 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_webhook_simulate` | Canonical webhook payload simulator; delivering to a `targetUrl` needs `confirm: true`. |
 | `gh_run_diagnose`, `gh_run_failure_inspector` | Structured CI failure diagnosis from failed step logs. |
 | `gh_mirror_status`, `gh_mirror_sync` | Mirror sync status and sanitized mirror synchronization. |
+
+### GitHub Projects v2
+
+| Tool | What it does |
+|---|---|
+| `gh_project_list` | List Projects v2 for an organization or repository (read-only). |
+| `gh_project_items` | List project items with parsed fields (Issue/PR/DraftIssue), optional status filter; paginated (read-only). |
+| `gh_project_item_add` | Add an issue or PR to a project (requires `confirm: true`). |
+| `gh_project_item_update` | Update a project field (status, text, number, date, iteration); resolves field schema and options (requires `confirm: true`). |
 
 ### Files and branches
 
@@ -269,7 +285,11 @@ explicit confirmation or host approval:
   commit bar and branch/stash actions. Destructive actions ask for confirmation first.
 - **GitHub panel** in the sidebar — it registers in better-sidebar and in the built-in right
   sidebar. Repository switcher with public search, a Code tree with a file preview, and
-  Issues, Pull requests, Actions and Inbox tabs.
+  Issues, Pull requests, Actions, Projects, Security, Changelog, Inbox and Matrix tabs. The
+  Actions tab includes a Health & Caches toggle (success rate, P95 duration, cache usage,
+  flaky workflows, largest caches); Projects lists Projects v2 boards grouped by Status.
+  PR Review Workspace has Open in Worktree with an inline path confirmation and a toast to
+  switch the Source Control cwd.
 - **Pull request bar** above the composer. It appears when the branch has commits the
   upstream does not, and its buttons put an instruction on the clipboard instead of writing:
   the call still goes through the normal approval contour.
@@ -309,14 +329,18 @@ exercised directly.
 
 ## Visual verification
 
-The settings card, rendered by this release candidate on an isolated test server and captured
-from the real interface in both themes:
+Rendered by this release candidate (0.6.28) on an isolated DSH test server and captured from
+the real interface in the light theme:
 
-![GitHub ops settings card, dark and light theme](media/visual-verification.png)
+![GitHub ops 0.6.28 UI acceptance: settings switches, Projects v2, Actions health and PR worktree](media/visual-verification.png)
 
-What the picture shows: the plugin card with its title and description, the credential-name and
-access-source fields with their hints, and the access block the card loads from the host route.
-Both frames come from the same candidate and the same data.
+What the picture shows: the settings card with the new switches (`showWorktreeButton`,
+`showProjectsTab`, `showActionsHealth`), no-access guidance and installed version 0.6.28; the
+Projects tab with a board selector and items grouped by Status; the Actions Health & Caches
+block (success rate, P95, cache usage, flaky runs, largest caches); the PR Review Workspace
+Open in Worktree inline confirmation form; and the created-worktree toast with Use in Source
+Control. Panel states use demo repository/cache data on the test contour; all frames come from
+the exact published candidate.
 
 ## License
 

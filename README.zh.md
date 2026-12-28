@@ -67,6 +67,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `prSummaryLocale` | `en` | 生成 PR 摘要与外部 issue 草稿的默认语言：`en`、`zh` 或 `ru`。 |
 | `cacheTtlMs` | `60000` | 读取结果在内存缓存中的存活时间。写入始终访问网络并清空缓存；设为 `0` 关闭缓存。 |
 | `interceptLinks` | `false` | 允许会话中点击的 `github.com` 链接记录仓库，供 Source Control 标签页与侧边栏面板跟随。无论如何链接都会在浏览器中打开。 |
+| `showWorktreeButton` | `true` | 在 PR 审查工作区显示 Open in Worktree 按钮和内联确认表单。 |
+| `showProjectsTab` | `true` | 在侧边栏 GitHub 面板显示 Projects v2 标签页与权限诊断。 |
+| `showActionsHealth` | `true` | 在 Actions 标签页显示 Health & Caches 开关与 CI 指标。 |
 | `guidance` | `true` | 在系统提示中加入一段关于本插件的简短说明。 |
 | `guidanceText` | *(空)* | 用自定义文本替换该说明。 |
 | `oauthClientId` | 公开的 `gh` CLI 应用 | `gh_auth_login` 使用的 OAuth 应用。 |
@@ -124,6 +127,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `pr_review_threads` | 列出代码审查讨论主题及其评论与解决状态（只读）。 |
 | `pr_thread_reply` | 按 threadId 或 commentId 回复审查主题评论（需要 `confirm: true`）。 |
 | `pr_thread_resolve` | 标记代码审查主题为已解决或重新打开（需要 `confirm: true`）。 |
+| `gh_pr_worktree_checkout` | 将 PR head（含 fork 的 `refs/pull/<n>/head`）拉取到隔离 git worktree（需要 `confirm: true`）。 |
 | `gh_triage_external_issues` | 扫描外部 GitHub issue，并生成（`sync: true` 且 `confirm: true` 时创建）规范的 Gitea issue。Gitea 访问来源于 DSH 凭据或 `GITEA_TOKEN`，绝不读取主机路径。 |
 | `gh_issue_mirror_sync` | 在 GitHub issue 与 Gitea issue 之间双向同步评论与状态（默认仅预览；变更需要 `confirm: true`）。 |
 
@@ -148,6 +152,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_run_logs` | 返回日志压缩包地址：GitHub 以 302 指向 zip，不会把二进制拉进对话。 |
 | `gh_run_dispatch` | 触发附带输入参数的 workflow_dispatch 工作流（需要 `confirm: true`）。 |
 | `gh_run_log_summary` | 提取失败步骤的精简日志摘要（去除 ANSI 代码并脱敏令牌）（只读）。 |
+| `gh_actions_health` | CI 健康分析：成功率、不稳定提交/分支、P50/P95 时长趋势、失败最多的 workflow/jobs（只读）。 |
+| `gh_actions_caches` | 列出 Actions 缓存及使用摘要（MB / 10 GB 上限）（只读）。 |
+| `gh_actions_cache_delete` | 按 id 或 key 删除 Actions 缓存（需要 `confirm: true`）。 |
 
 ### 仓库设置
 
@@ -204,6 +211,15 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_run_diagnose`, `gh_run_failure_inspector` | 基于失败步骤日志的结构化 CI 故障诊断。 |
 | `gh_mirror_status`, `gh_mirror_sync` | 镜像状态与净化镜像同步。 |
 
+### GitHub Projects v2
+
+| 工具 | 作用 |
+|---|---|
+| `gh_project_list` | 列出组织或仓库的 Projects v2（只读）。 |
+| `gh_project_items` | 列出项目条目及解析后的字段（Issue/PR/DraftIssue），可按状态过滤并分页（只读）。 |
+| `gh_project_item_add` | 将 Issue/PR 添加到项目（需要 `confirm: true`）。 |
+| `gh_project_item_update` | 更新项目字段（状态、文本、数字、日期、迭代），自动解析字段结构与选项（需要 `confirm: true`）。 |
+
 ### 文件与分支
 
 无需本地检出即可发布内容：提交按 git 的方式组装。
@@ -249,7 +265,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 - **插件卡片中的更新。** 显示已安装与可用版本、更新徽标、明确更新按钮与重启提示。
 - **插件卡片中的访问状态。** 来源、账号、权限范围、剩余速率限制与缓存状态。数据来自仅本机可访问的宿主路由，访问值不会进入对话。状态：加载中、未配置（附指引）、正常、错误。
 - **Source Control 标签页**（会话视图环）：仓库路径与分支的 ahead/behind、变更分组（冲突、已暂存、已修改、未跟踪）、所选文件的差异面板、进行中的 merge/rebase 提示，以及分支、标签与 stash，并提供提交栏与分支/stash 操作（危险操作会先确认）。
-- **侧边栏 GitHub 面板**——同时注册到 better-sidebar 与内置右侧栏。带公开搜索的仓库切换器、带文件预览的 Code 树，以及 Issues、Pull requests、Actions、Inbox 四个标签。
+- **侧边栏 GitHub 面板**——同时注册到 better-sidebar 与内置右侧栏。带公开搜索的仓库切换器、带文件预览的 Code 树，以及 Issues、Pull requests、Actions、Projects、Security、Changelog、Inbox、Matrix 标签。Actions 标签包含 Health & Caches 开关（成功率、P95 时长、缓存占用、不稳定工作流、最大缓存）；Projects 按 Status 分组展示 Projects v2 看板；PR 审查工作区提供 Open in Worktree 内联确认表单与切换 Source Control cwd 的提示。
 - **输入框上方的 Pull Request 条**。当分支存在上游没有的提交时出现；其按钮把指令复制到剪贴板而不是直接写入——调用仍走正常的审批链路。
 
 系统提示中会加入一段关于本插件的简短说明（`guidance`）；会话中点击的 `github.com` 链接可以记录要跟随的仓库（`interceptLinks`，默认关闭）。

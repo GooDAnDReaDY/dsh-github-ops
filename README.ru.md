@@ -69,6 +69,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `prSummaryLocale` | `en` | Язык по умолчанию для PR summary и черновиков триажа: `en`, `zh` или `ru`. |
 | `cacheTtlMs` | `60000` | Сколько живёт прочитанное в кэше. Записи всегда идут в сеть и сбрасывают кэш. `0` выключает кэш. |
 | `interceptLinks` | `false` | Разрешить ссылке `github.com` из чата запоминать репозиторий, за которым следуют вкладка Source Control и панель. Сама ссылка в любом случае открывается в браузере. |
+| `showWorktreeButton` | `true` | Показывать кнопку Open in Worktree и inline-форму подтверждения в PR Review Workspace. |
+| `showProjectsTab` | `true` | Показывать вкладку Projects v2 и диагностику scope в боковой панели GitHub. |
+| `showActionsHealth` | `true` | Показывать переключатель и метрики Health & Caches во вкладке Actions. |
 | `guidance` | `true` | Добавлять короткий абзац о плагине в системный промпт. |
 | `guidanceText` | *(пусто)* | Заменить этот абзац своим текстом. |
 | `oauthClientId` | публичное приложение `gh` CLI | OAuth-приложение, которым пользуется `gh_auth_login`. |
@@ -127,6 +130,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `pr_review_threads` | Список тредов обсуждений ревью со статусом разрешения (только чтение). |
 | `pr_thread_reply` | Ответ в тред обсуждения по threadId или commentId (нужно `confirm: true`). |
 | `pr_thread_resolve` | Пометка треда ревью разрешенным или повторное открытие (нужно `confirm: true`). |
+| `gh_pr_worktree_checkout` | Загрузка головы PR (включая форки через `refs/pull/<n>/head`) в изолированный git worktree (нужно `confirm: true`). |
 | `gh_triage_external_issues` | Сканирует внешние GitHub issue и готовит (при `sync: true` и `confirm: true` — создаёт) каноничные issue в Gitea. Доступ к Gitea берётся из DSH-креденшела или `GITEA_TOKEN`, без путей хоста. |
 | `gh_issue_mirror_sync` | Двусторонняя синхронизация комментариев и состояния между issue GitHub и Gitea (по умолчанию preview; изменения требуют `confirm: true`). |
 
@@ -151,6 +155,9 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_run_logs` | Возвращает адрес архива логов: GitHub отвечает редиректом на zip, который не тянется в разговор. |
 | `gh_run_dispatch` | Запуск workflow_dispatch с пользовательскими параметрами inputs (нужно `confirm: true`). |
 | `gh_run_log_summary` | Компактная выжимка логов упавшего шага с очисткой ANSI и маскированием токенов (только чтение). |
+| `gh_actions_health` | Аналитика CI: success rate, флакающие коммиты/ветки, P50/P95 длительности и тренд, топ падающих workflow/jobs (только чтение). |
+| `gh_actions_caches` | Список кэшей Actions со сводкой использования (MB / лимит 10 GB) (только чтение). |
+| `gh_actions_cache_delete` | Удаление кэша Actions по id или key (нужно `confirm: true`). |
 
 ### Настройки репозитория
 
@@ -207,6 +214,15 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_webhook_simulate` | Симулятор канонических webhook; доставка на `targetUrl` требует `confirm: true`. |
 | `gh_run_diagnose`, `gh_run_failure_inspector` | Структурная диагностика падений CI по логам упавших шагов. |
 | `gh_mirror_status`, `gh_mirror_sync` | Статус зеркала и синхронизация санитизированного зеркала. |
+
+### GitHub Projects v2
+
+| Инструмент | Что делает |
+|---|---|
+| `gh_project_list` | Список Projects v2 организации или репозитория (только чтение). |
+| `gh_project_items` | Элементы проекта с распарсенными полями (Issue/PR/DraftIssue), фильтр по статусу, пагинация (только чтение). |
+| `gh_project_item_add` | Добавить Issue или PR в проект (нужно `confirm: true`). |
+| `gh_project_item_update` | Обновить поле проекта (статус, текст, число, дата, итерация); схема и опции разрешаются автоматически (нужно `confirm: true`). |
 
 ### Файлы и ветки
 
@@ -269,7 +285,10 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
   коммита и действия с ветками и stash (разрушительные спрашивают подтверждение).
 - **Панель GitHub** в сайдбаре — регистрируется в better-sidebar и во встроенном правом
   сайдбаре. Переключатель репозиториев с поиском публичных, дерево Code с просмотром файла
-  и вкладки Issues, Pull requests, Actions, Inbox.
+  и вкладки Issues, Pull requests, Actions, Projects, Security, Changelog, Inbox и Matrix.
+  Во вкладке Actions есть переключатель Health & Caches (success rate, P95, кэши, флаки,
+  крупнейшие кэши); Projects показывает доски Projects v2 с группировкой по Status.
+  В PR Review Workspace есть Open in Worktree с inline-подтверждением и toast для смены cwd Source Control.
 - **Полоса PR** над полем ввода. Появляется, когда в ветке есть коммиты, которых нет в
   upstream, а её кнопки кладут инструкцию в буфер обмена вместо записи: вызов всё равно идёт
   через штатный контур подтверждений.

@@ -1,3 +1,25 @@
+## 0.6.28 (2026-12-28)
+
+### Added
+- **PR worktree checkout (#164)**: `prWorktreeCheckout` SCM action fetches `pull/<n>/head` (fork PRs supported) and creates an isolated git worktree; tool `gh_pr_worktree_checkout`; Open in Worktree inline form and toast in PR Review Workspace can switch Source Control cwd.
+- **GitHub Projects v2 (#165)**: `lib/tools/projects.js` (list projects, paginated items with parsed field values, field schema, add item, update field); GraphQL tools `gh_project_list`, `gh_project_items`, `gh_project_item_add`, `gh_project_item_update`; Projects tab in the sidebar; `project`/`read:project` scope diagnostics.
+- **Actions health & caches (#166)**: `analyzeWorkflowHealth` metrics (success rate, flaky commits/branches, P50/P95 duration trend, top failing workflows/jobs), cache listing with usage summary and guarded cache deletion; tools `gh_actions_health`, `gh_actions_caches`, `gh_actions_cache_delete`; health & caches block in the Actions tab.
+
+### Fixed
+- **deploy.sh (#212)**: replaced `head -1` with `awk` in the bundle URL pipeline to avoid SIGPIPE exit 141 under pipefail; install prints a restart hint for host-side changes.
+
+### Fixed (audit)
+- Projects v2 field schema query selects `dataType` on concrete field types (#214).
+- Project items status filter applies while paginating, not after the limit (#215).
+- New UI elements (Open in Worktree, Projects tab, Health & Caches toggle) can be disabled with `showWorktreeButton`, `showProjectsTab`, `showActionsHealth` (#216).
+- Projects scope hint triggers only for permission/scope errors; Projects tab shows item error hints and resets selection on repository change (#217).
+- PR worktree checkout uses platform path helpers for absolute path detection (#218).
+- README EN/RU/ZH and DESIGN updated with release-2 UI and settings (#219); added panel route, status flag and project tool tests (#220); cleaned `gh_project_list` presentation (#221).
+
+- Built-in right sidebar GitHub panel registers its body in `sidebar.right.pane.tab` (`github-ops:panel`), fixing the empty "Nothing here can view this kind of content yet" tab (#223).
+
+- Added missing EN/ZH translations for Matrix panel, Projects project selector and SCM conflict actions; added a dictionary completeness test (#225).
+
 ## 0.6.27 (2026-12-28)
 
 ### Fixed
