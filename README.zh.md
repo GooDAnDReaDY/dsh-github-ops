@@ -70,6 +70,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showWorktreeButton` | `true` | 在 PR 审查工作区显示 Open in Worktree 按钮和内联确认表单。 |
 | `showProjectsTab` | `true` | 在侧边栏 GitHub 面板显示 Projects v2 标签页与权限诊断。 |
 | `showActionsHealth` | `true` | 在 Actions 标签页显示 Health & Caches 开关与 CI 指标。 |
+| `showSecurityFixButton` | `true` | 在安全标签页显示 Fix with Agent 按钮与修复摘要。 |
+| `showHygieneMode` | `true` | 在矩阵标签页显示 Status / Hygiene 模式切换和 Only with issues 过滤器。 |
 | `guidance` | `true` | 在系统提示中加入一段关于本插件的简短说明。 |
 | `guidanceText` | *(空)* | 用自定义文本替换该说明。 |
 | `oauthClientId` | 公开的 `gh` CLI 应用 | `gh_auth_login` 使用的 OAuth 应用。 |
@@ -186,6 +188,15 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_commits` | 近期提交，可按时间与分支过滤。 |
 | `gh_help` | 本插件的全部工具，按领域分组，由注册表生成，不会过期。 |
 
+### GitHub Packages 与 GHCR
+
+| 工具 | 作用 |
+|---|---|
+| `gh_package_list` | 列出组织或用户的包（默认 container；404 时 orgs → users 回退）。 |
+| `gh_package_versions` | 列出包版本，包含容器标签、创建时间与 untagged 标记。 |
+| `gh_package_version_delete` | 按 id 删除包版本（需要 `confirm: true`；令牌需要 `delete:packages`）。 |
+| `gh_package_prune_untagged` | 默认 dry-run；仅在 `dryRun: false` 且 `confirm: true` 时删除超过 N 天的 untagged 容器版本；绝不删除带标签的版本。 |
+
 ### 环境、部署与矩阵
 
 | 工具 | 作用 |
@@ -196,6 +207,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_deployment_create` | 为 ref 创建部署。 |
 | `gh_deployment_status_create` | 为部署添加状态。 |
 | `gh_matrix_status` | 组织仓库矩阵：release、npm 版本、CI 与 issue。`refresh: true` 会先清空缓存。 |
+| `gh_hygiene_audit` | 跨仓库卫生审计：分支保护/ruleset、社区文件、陈旧分支、旧 draft release、安全功能；只读，权限不足标记 unknown。 |
 
 ### 更多工具
 
@@ -207,6 +219,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_discussion_list`, `gh_discussion_view`, `gh_discussion_create`, `gh_discussion_comment` | 通过 GraphQL 访问 GitHub Discussions；创建与评论需要 `confirm: true`。 |
 | `gh_changelog_generate`, `gh_community_scaffold`, `gh_release_preflight` | Conventional changelog、社区健康文件脚手架、发布前审计。 |
 | `gh_security_alerts`, `gh_dependabot_alert_view`, `gh_token_audit` | Dependabot/CodeQL/secret scanning 警报与 token 权限诊断。 |
+| `gh_security_remediation_plan` | 为 Dependabot、Code scanning 或 Secret scanning 警报生成结构化修复计划与 Agent 提示；发现已有 Dependabot PR，并始终脱敏密钥与请求头（只读）。 |
 | `gh_webhook_simulate` | 规范 webhook 负载模拟；向 `targetUrl` 投递需要 `confirm: true`。 |
 | `gh_run_diagnose`, `gh_run_failure_inspector` | 基于失败步骤日志的结构化 CI 故障诊断。 |
 | `gh_mirror_status`, `gh_mirror_sync` | 镜像状态与净化镜像同步。 |
@@ -265,7 +278,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 - **插件卡片中的更新。** 显示已安装与可用版本、更新徽标、明确更新按钮与重启提示。
 - **插件卡片中的访问状态。** 来源、账号、权限范围、剩余速率限制与缓存状态。数据来自仅本机可访问的宿主路由，访问值不会进入对话。状态：加载中、未配置（附指引）、正常、错误。
 - **Source Control 标签页**（会话视图环）：仓库路径与分支的 ahead/behind、变更分组（冲突、已暂存、已修改、未跟踪）、所选文件的差异面板、进行中的 merge/rebase 提示，以及分支、标签与 stash，并提供提交栏与分支/stash 操作（危险操作会先确认）。
-- **侧边栏 GitHub 面板**——同时注册到 better-sidebar 与内置右侧栏。带公开搜索的仓库切换器、带文件预览的 Code 树，以及 Issues、Pull requests、Actions、Projects、Security、Changelog、Inbox、Matrix 标签。Actions 标签包含 Health & Caches 开关（成功率、P95 时长、缓存占用、不稳定工作流、最大缓存）；Projects 按 Status 分组展示 Projects v2 看板；PR 审查工作区提供 Open in Worktree 内联确认表单与切换 Source Control cwd 的提示。
+- **侧边栏 GitHub 面板**——同时注册到 better-sidebar 与内置右侧栏。带公开搜索的仓库切换器、带文件预览的 Code 树，以及 Issues、Pull requests、Actions、Projects、Security、Changelog、Inbox、Matrix 标签。Actions 标签包含 Health & Caches 开关（成功率、P95 时长、缓存占用、不稳定工作流、最大缓存）；Projects 按 Status 分组展示 Projects v2 看板；PR 审查工作区提供 Open in Worktree 内联确认表单与切换 Source Control cwd 的提示。 安全标签页提供 Fix with Agent 修复计划（密钥已脱敏）；Matrix 可在 Status 与 Hygiene 之间切换（评分、问题徽章、Only with issues 过滤器）。
 - **输入框上方的 Pull Request 条**。当分支存在上游没有的提交时出现；其按钮把指令复制到剪贴板而不是直接写入——调用仍走正常的审批链路。
 
 系统提示中会加入一段关于本插件的简短说明（`guidance`）；会话中点击的 `github.com` 链接可以记录要跟随的仓库（`interceptLinks`，默认关闭）。

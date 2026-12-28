@@ -72,6 +72,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showWorktreeButton` | `true` | Показывать кнопку Open in Worktree и inline-форму подтверждения в PR Review Workspace. |
 | `showProjectsTab` | `true` | Показывать вкладку Projects v2 и диагностику scope в боковой панели GitHub. |
 | `showActionsHealth` | `true` | Показывать переключатель и метрики Health & Caches во вкладке Actions. |
+| `showSecurityFixButton` | `true` | Показывать кнопку Fix with Agent и сводку плана во вкладке Security. |
+| `showHygieneMode` | `true` | Показывать переключатель Status / Hygiene и фильтр Only with issues во вкладке Matrix. |
 | `guidance` | `true` | Добавлять короткий абзац о плагине в системный промпт. |
 | `guidanceText` | *(пусто)* | Заменить этот абзац своим текстом. |
 | `oauthClientId` | публичное приложение `gh` CLI | OAuth-приложение, которым пользуется `gh_auth_login`. |
@@ -190,6 +192,15 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_commits` | Свежие коммиты, при желании — начиная с даты и в конкретной ветке. |
 | `gh_help` | Все инструменты плагина по группам; каталог собирается из регистраций и не может устареть. |
 
+### GitHub Packages и GHCR
+
+| Инструмент | Что делает |
+|---|---|
+| `gh_package_list` | Список пакетов организации или пользователя (container по умолчанию, fallback orgs → users при 404). |
+| `gh_package_versions` | Версии пакета с тегами контейнера, датой создания и флагом untagged. |
+| `gh_package_version_delete` | Удалить версию пакета по id (нужно `confirm: true`; токену нужен `delete:packages`). |
+| `gh_package_prune_untagged` | По умолчанию dry-run; удаление untagged-версий старше N дней только при `dryRun: false` и `confirm: true`; тегированные версии не трогаются. |
+
 ### Окружения, деплойменты и матрица
 
 | Инструмент | Что делает |
@@ -200,6 +211,7 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_deployment_create` | Создать деплоймент для ref. |
 | `gh_deployment_status_create` | Добавить статус деплойменту. |
 | `gh_matrix_status` | Матрица репозиториев организации: релиз, версия npm, CI и issues. `refresh: true` сбрасывает кэш. |
+| `gh_hygiene_audit` | Кросс-репозиторный аудит гигиены: branch protection/rulesets, community-файлы, устаревшие ветки, draft-релизы, security-функции; только чтение, unknown при нехватке прав. |
 
 ### Дополнительные инструменты
 
@@ -211,6 +223,7 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_discussion_list`, `gh_discussion_view`, `gh_discussion_create`, `gh_discussion_comment` | GitHub Discussions через GraphQL; создание и комментарий требуют `confirm: true`. |
 | `gh_changelog_generate`, `gh_community_scaffold`, `gh_release_preflight` | Conventional changelog, генерация community-файлов, аудит перед релизом. |
 | `gh_security_alerts`, `gh_dependabot_alert_view`, `gh_token_audit` | Алерты Dependabot/CodeQL/secret scanning и диагностика скоупов токена. |
+| `gh_security_remediation_plan` | Структурный план и промпт для Dependabot, Code scanning или Secret scanning; находит готовый Dependabot PR и всегда редактирует секреты и заголовки (только чтение). |
 | `gh_webhook_simulate` | Симулятор канонических webhook; доставка на `targetUrl` требует `confirm: true`. |
 | `gh_run_diagnose`, `gh_run_failure_inspector` | Структурная диагностика падений CI по логам упавших шагов. |
 | `gh_mirror_status`, `gh_mirror_sync` | Статус зеркала и синхронизация санитизированного зеркала. |
@@ -289,6 +302,8 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
   Во вкладке Actions есть переключатель Health & Caches (success rate, P95, кэши, флаки,
   крупнейшие кэши); Projects показывает доски Projects v2 с группировкой по Status.
   В PR Review Workspace есть Open in Worktree с inline-подтверждением и toast для смены cwd Source Control.
+  Во вкладке Security есть Fix with Agent с планом исправления (секреты редактируются), а Matrix
+  переключается между Status и Hygiene (оценка, бейджи проблем, фильтр Only with issues).
 - **Полоса PR** над полем ввода. Появляется, когда в ветке есть коммиты, которых нет в
   upstream, а её кнопки кладут инструкцию в буфер обмена вместо записи: вызов всё равно идёт
   через штатный контур подтверждений.

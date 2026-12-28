@@ -1,3 +1,16 @@
+## 0.6.29 (2026-12-28)
+
+### Added
+- **Security Remediation (#167)**: `buildRemediationPlan` for Dependabot, Code scanning and Secret scanning alerts with existing Dependabot PR discovery, structured steps, agent prompt and strict secret/header redaction; tool `gh_security_remediation_plan`; panel `security_remediate`; **Fix with Agent** button and inline summary in the Security tab, with clipboard error handling and `showSecurityFixButton` setting.
+- **Repo Hygiene & Drift Audit in Matrix (#168)**: `auditOrgHygiene` checks branch protection/rulesets, community files, stale branches, old draft releases and security features with concurrency 4, rate-limit precheck, TTL cache and unknown degradation; tool `gh_hygiene_audit`; panel `hygiene`; Status / Hygiene switch, 0–100% score, issue badges and Only with issues filter in Matrix, gated by `showHygieneMode`.
+- **GitHub Packages & GHCR management (#169)**: `listPackages`, `listPackageVersions`, `deletePackageVersion`, `pruneUntaggedVersions` (dry-run default, strict confirm for deletion, never deletes tagged versions); tools `gh_package_list`, `gh_package_versions`, `gh_package_version_delete`, `gh_package_prune_untagged`; `read:packages` / `delete:packages` token-audit diagnostics and scope error hints.
+
+### Fixed (audit release 3)
+- Package tools resolve owner from `repository` / default repository and expose optional `repository` param (#229).
+- Hygiene branch protection uses default-branch rules endpoint, accurate unknown details, and skips rate-limit check for zero repos (#230).
+- Security/Matrix UI state resets on repository change; alert keys include kind to avoid collisions (#231).
+- Added package/hygiene tool registration tests (#232).
+
 ## 0.6.28 (2026-12-28)
 
 ### Added

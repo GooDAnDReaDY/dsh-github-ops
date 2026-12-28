@@ -73,6 +73,8 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `showWorktreeButton` | `true` | Show the Open in Worktree button and inline confirmation form in the PR Review Workspace. |
 | `showProjectsTab` | `true` | Show the Projects v2 tab and scope diagnostics in the sidebar GitHub panel. |
 | `showActionsHealth` | `true` | Show the Health & Caches toggle and CI metrics in the Actions tab. |
+| `showSecurityFixButton` | `true` | Show the Fix with Agent button and remediation summary in the Security tab. |
+| `showHygieneMode` | `true` | Show the Status / Hygiene mode switch and Only with issues filter in the Matrix tab. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
 | `guidanceText` | *(empty)* | Replace that paragraph with your own text. |
 | `oauthClientId` | the public `gh` CLI application | OAuth application used by `gh_auth_login`. |
@@ -184,6 +186,15 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_commits` | Recent commits, optionally since a timestamp and on a specific branch. |
 | `gh_help` | Every tool of this plugin, grouped by area, built from the registrations so it cannot go stale. |
 
+### GitHub Packages and GHCR
+
+| Tool | What it does |
+|---|---|
+| `gh_package_list` | List packages for an organization or user (container default; orgs → users fallback on 404). |
+| `gh_package_versions` | List package versions with container tags, created date and untagged flag. |
+| `gh_package_version_delete` | Delete one package version by id (requires `confirm: true`; token needs `delete:packages`). |
+| `gh_package_prune_untagged` | Dry-run by default; delete untagged container versions older than N days only with `dryRun: false` and `confirm: true`; tagged versions are never touched. |
+
 ### Environments, deployments and matrix
 
 | Tool | What it does |
@@ -194,6 +205,7 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_deployment_create` | Create a deployment for a ref. |
 | `gh_deployment_status_create` | Add a status to a deployment. |
 | `gh_matrix_status` | Organization repository matrix: release, npm version, CI and issues. `refresh: true` drops the cache before querying. |
+| `gh_hygiene_audit` | Cross-repository hygiene audit: branch protection/rulesets, community files, stale branches, old draft releases, security features; read-only with unknown degradation. |
 
 ### Additional tools
 
@@ -205,6 +217,7 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_discussion_list`, `gh_discussion_view`, `gh_discussion_create`, `gh_discussion_comment` | GitHub Discussions via GraphQL; creating and commenting need `confirm: true`. |
 | `gh_changelog_generate`, `gh_community_scaffold`, `gh_release_preflight` | Conventional changelog, community health files scaffold, release preflight audit. |
 | `gh_security_alerts`, `gh_dependabot_alert_view`, `gh_token_audit` | Dependabot/CodeQL/secret-scanning alerts and token scope diagnostics. |
+| `gh_security_remediation_plan` | Structured remediation plan and agent prompt for a Dependabot, Code scanning or Secret scanning alert; finds existing Dependabot PRs and always redacts secrets and headers (read-only). |
 | `gh_webhook_simulate` | Canonical webhook payload simulator; delivering to a `targetUrl` needs `confirm: true`. |
 | `gh_run_diagnose`, `gh_run_failure_inspector` | Structured CI failure diagnosis from failed step logs. |
 | `gh_mirror_status`, `gh_mirror_sync` | Mirror sync status and sanitized mirror synchronization. |
@@ -289,7 +302,9 @@ explicit confirmation or host approval:
   Actions tab includes a Health & Caches toggle (success rate, P95 duration, cache usage,
   flaky workflows, largest caches); Projects lists Projects v2 boards grouped by Status.
   PR Review Workspace has Open in Worktree with an inline path confirmation and a toast to
-  switch the Source Control cwd.
+  switch the Source Control cwd. The Security tab has Fix with Agent for remediation plans
+  (secrets redacted), and Matrix switches between Status and Hygiene (scores, issue badges,
+  Only with issues filter).
 - **Pull request bar** above the composer. It appears when the branch has commits the
   upstream does not, and its buttons put an instruction on the clipboard instead of writing:
   the call still goes through the normal approval contour.
@@ -329,18 +344,17 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.28) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.29) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.28 UI acceptance: settings switches, Projects v2, Actions health and PR worktree](media/visual-verification.png)
+![GitHub ops 0.6.29 UI acceptance: settings switches, Security remediation plan and Matrix Hygiene](media/visual-verification.png)
 
-What the picture shows: the settings card with the new switches (`showWorktreeButton`,
-`showProjectsTab`, `showActionsHealth`), no-access guidance and installed version 0.6.28; the
-Projects tab with a board selector and items grouped by Status; the Actions Health & Caches
-block (success rate, P95, cache usage, flaky runs, largest caches); the PR Review Workspace
-Open in Worktree inline confirmation form; and the created-worktree toast with Use in Source
-Control. Panel states use demo repository/cache data on the test contour; all frames come from
-the exact published candidate.
+What the picture shows: the settings card with the new switches (`showSecurityFixButton`,
+`showHygieneMode`) and installed version 0.6.29; the Security tab **Fix with Agent** button with
+the Dependabot remediation plan (patched version 4.17.21, manifest, existing PR #12, recommended
+steps and copied prompt feedback); and Matrix **Hygiene** mode with 0–100% scores, severity
+badges including an `unknown` check, and the Only with issues filter. Panel states use demo
+repository/alert/hygiene data on the test contour; all frames come from the exact candidate.
 
 ## License
 
