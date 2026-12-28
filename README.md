@@ -43,8 +43,8 @@ The plugin exists because the release pipeline needs operations the existing Git
 plugin does not provide — releases and tags first, then a way to publish a GitHub mirror
 that carries the **product** and not the whole development tree.
 
-> **Status: work in progress, not released.** The public release happens only after the
-> plugin carries the full tool set (see [Roadmap](#roadmap)).
+> **Published.** Releases are published to npm and the GitHub mirror; see `CHANGELOG.md`
+> for the version history.
 
 ## Install
 
@@ -67,6 +67,7 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `maxRetries` | `2` | Retries for a failed read (never for a write). |
 | `reviewRulesJson` | *(empty)* | Review-rule overrides as JSON: `sensitivePaths`, `sensitiveSeverity`, `attentionPaths`, `migrationPaths`, `testsRequired`, `sourcePatterns`, `testPatterns`, `largeDiffLines`. |
 | `reviewJobTimeoutMs` | `120000` | How long a background review job may run. |
+| `prSummaryLocale` | `en` | Default language for generated PR summaries and triage drafts: `en`, `zh` or `ru`. |
 | `cacheTtlMs` | `60000` | How long a read is served from the in-memory cache. Writes always go to the network and clear it. Set `0` to switch the cache off. |
 | `interceptLinks` | `false` | Let a `github.com` link clicked in the conversation record which repository the Source Control tab and the panel should follow. The link always opens in the browser either way. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
@@ -127,6 +128,8 @@ a single confirmation cannot make those safe.
 | `pr_review_threads` | List review discussion threads with comments and resolution status (read-only). |
 | `pr_thread_reply` | Reply to a review discussion thread by threadId or commentId (requires `confirm: true`). |
 | `pr_thread_resolve` | Mark a review discussion thread resolved or unresolved (requires `confirm: true`). |
+| `gh_triage_external_issues` | Scan external GitHub issues and draft (or create with `sync: true` and `confirm: true`) canonical Gitea issues. Gitea access resolves from the DSH credential or `GITEA_TOKEN`, never a host path. |
+| `gh_issue_mirror_sync` | Bi-directional comment/state mirror between a GitHub issue and a Gitea issue (preview by default; mutations need `confirm: true`). |
 
 ### Mirror publication
 
@@ -137,8 +140,7 @@ a single confirmation cannot make those safe.
 
 The allowlist is the package manifest's own `files` plus `.gitignore`, `LICENSE`,
 README trio, `CHANGELOG.md` and `cordis.patch.yml`. `docs/**` and agent instructions are
-forbidden even when a manifest lists them; shipped tooling such as `scripts/**` is
-published because it is part of the package.
+forbidden even when a manifest lists them; only allowlisted product files are published.
 
 ### Workflow runs
 
@@ -185,6 +187,20 @@ published because it is part of the package.
 | `gh_deployment_create` | Create a deployment for a ref. |
 | `gh_deployment_status_create` | Add a status to a deployment. |
 | `gh_matrix_status` | Organization repository matrix: release, npm version, CI and issues. `refresh: true` drops the cache before querying. |
+
+### Additional tools
+
+| Tool | What it does |
+|---|---|
+| `gh_repo`, `gh_file`, `gh_repo_search`, `gh_repo_create`, `gh_repo_edit` | Repository metadata, file contents, search, creation and edits. |
+| `gh_issue_search`, `gh_explore`, `gh_find_repos` | Global issue and repository search, plus multi-axis topic exploration. |
+| `pr_apply_suggestion`, `gh_pull_commit_signatures`, `gh_generate_pr_summary` | Apply a reviewer suggestion, audit commit signatures, generate the PR summary. |
+| `gh_discussion_list`, `gh_discussion_view`, `gh_discussion_create`, `gh_discussion_comment` | GitHub Discussions via GraphQL; creating and commenting need `confirm: true`. |
+| `gh_changelog_generate`, `gh_community_scaffold`, `gh_release_preflight` | Conventional changelog, community health files scaffold, release preflight audit. |
+| `gh_security_alerts`, `gh_dependabot_alert_view`, `gh_token_audit` | Dependabot/CodeQL/secret-scanning alerts and token scope diagnostics. |
+| `gh_webhook_simulate` | Canonical webhook payload simulator; delivering to a `targetUrl` needs `confirm: true`. |
+| `gh_run_diagnose`, `gh_run_failure_inspector` | Structured CI failure diagnosis from failed step logs. |
+| `gh_mirror_status`, `gh_mirror_sync` | Mirror sync status and sanitized mirror synchronization. |
 
 ### Files and branches
 
@@ -240,16 +256,17 @@ still passes through the approval gate.
 
 ## User interface
 
-The plugin contributes four small surfaces, all read-only except the two documented
-confirmations:
+The plugin contributes several small surfaces; reads do not change state, while writes use
+explicit confirmation or host approval:
 
+- **One-click update in the plugin card.** Installed and available versions, an update badge, an explicit update button and a restart notice.
 - **Access status in the plugin card.** Source, account, scopes, remaining rate limit and
   cache state. It is loaded from a local-only host route, so the access value never enters
   the conversation. States: loading, not configured (with guidance), ok, error.
 - **Source Control tab** in the session view ring: repository path and branch with
   ahead/behind, change groups (conflicts, staged, changes, untracked), a diff pane for the
-  selected file, an in-progress merge/rebase banner, and branches, tags and stashes. Reading
-  only for now: the commit bar and the branch/stash actions are the next step.
+  selected file, an in-progress merge/rebase banner, branches, tags and stashes, plus the
+  commit bar and branch/stash actions. Destructive actions ask for confirmation first.
 - **GitHub panel** in the sidebar — it registers in better-sidebar and in the built-in right
   sidebar. Repository switcher with public search, a Code tree with a file preview, and
   Issues, Pull requests, Actions and Inbox tabs.
@@ -264,25 +281,21 @@ A short paragraph about the plugin is added to the system prompt (`guidance`), a
 ## Safety
 
 - The token lives in the DSH credential service; settings hold only its name.
-- Read operations never change state. A state-changing tool needs an explicit `confirm`
-  flag, deleting a repository, transferring one or deleting an organization is refused
-  outright, and whether a prompt is shown is the host approval contour — the plugin does
-  not run an approval gate of its own.
+- Read operations never change state. Destructive or irreversible actions (deleting files,
+  branches, tags, releases, assets, variables, secrets, rulesets or branch protection,
+  forcing a ref, publishing or syncing the mirror, dispatching or cancelling a run, applying
+  a suggestion, delivering a webhook) require an explicit `confirm: true`; ordinary writes
+  rely on the host approval contour — the plugin does not run a gate of its own. Deleting a
+  repository, transferring one or deleting an organization is refused outright.
 - The client never logs the token, and every failure is reported as a value
   (`ok: false` with `status`, `code`, `rateLimit`) instead of an exception.
 - Findings from `gh_review` are deterministic rules: they point at what needs attention
   and are never presented as a verdict on correctness.
 
-## Roadmap
+## Releases
 
-Everything planned for the first release is implemented. What remains is the release
-process itself:
-
-1. Preflight (`dsh-plugin-preflight`) and the package check.
-2. Verification of the exact `.tgz` on the isolated DSH test server.
-3. Acceptance of the same candidate on production.
-4. Translation notes for `dsh-russian-lang`.
-5. Public release (npm + GitHub) after an explicit go-ahead.
+Releases are checked in a worktree, validated on an isolated test server and published to
+npm and the GitHub mirror; release notes live in `CHANGELOG.md`.
 
 ## Development
 

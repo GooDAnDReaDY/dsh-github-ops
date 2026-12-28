@@ -41,7 +41,7 @@
 插件的存在理由：发布流水线需要现有 GitHub 插件没有提供的能力——首先是 release 和 tag，
 其次是只发布**产品**、而不是整个开发树的 GitHub 镜像。
 
-> **状态：开发中，尚未发布。** 只有在插件具备完整工具集之后才会公开发布（见[路线图](#路线图)）。
+> **已发布。** 版本会发布到 npm 与 GitHub 镜像；版本历史见 `CHANGELOG.md`。
 
 ## 安装
 
@@ -64,6 +64,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `maxRetries` | `2` | 读取失败时的重试次数（写入不重试）。 |
 | `reviewRulesJson` | 空 | 以 JSON 覆盖评审规则：`sensitivePaths`、`sensitiveSeverity`、`attentionPaths`、`migrationPaths`、`testsRequired`、`sourcePatterns`、`testPatterns`、`largeDiffLines`。 |
 | `reviewJobTimeoutMs` | `120000` | 后台评审任务的最长运行时间。 |
+| `prSummaryLocale` | `en` | 生成 PR 摘要与外部 issue 草稿的默认语言：`en`、`zh` 或 `ru`。 |
 | `cacheTtlMs` | `60000` | 读取结果在内存缓存中的存活时间。写入始终访问网络并清空缓存；设为 `0` 关闭缓存。 |
 | `interceptLinks` | `false` | 允许会话中点击的 `github.com` 链接记录仓库，供 Source Control 标签页与侧边栏面板跟随。无论如何链接都会在浏览器中打开。 |
 | `guidance` | `true` | 在系统提示中加入一段关于本插件的简短说明。 |
@@ -123,6 +124,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `pr_review_threads` | 列出代码审查讨论主题及其评论与解决状态（只读）。 |
 | `pr_thread_reply` | 按 threadId 或 commentId 回复审查主题评论（需要 `confirm: true`）。 |
 | `pr_thread_resolve` | 标记代码审查主题为已解决或重新打开（需要 `confirm: true`）。 |
+| `gh_triage_external_issues` | 扫描外部 GitHub issue，并生成（`sync: true` 且 `confirm: true` 时创建）规范的 Gitea issue。Gitea 访问来源于 DSH 凭据或 `GITEA_TOKEN`，绝不读取主机路径。 |
+| `gh_issue_mirror_sync` | 在 GitHub issue 与 Gitea issue 之间双向同步评论与状态（默认仅预览；变更需要 `confirm: true`）。 |
 
 ### 镜像发布
 
@@ -133,7 +136,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 
 白名单取自包清单自身的 `files`，加上 `.gitignore`、`LICENSE`、README 三件套、
 `CHANGELOG.md` 和 `cordis.patch.yml`。即使清单里列了 `docs/**` 与代理说明文件也会被禁止；
-像 `scripts/**` 这种随包发布的工具则会进入镜像，因为它属于包内容。
+只发布会进入 allowlist 的产品文件。
 
 ### 工作流运行
 
@@ -187,6 +190,20 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_deployment_status_create` | 为部署添加状态。 |
 | `gh_matrix_status` | 组织仓库矩阵：release、npm 版本、CI 与 issue。`refresh: true` 会先清空缓存。 |
 
+### 更多工具
+
+| 工具 | 作用 |
+|---|---|
+| `gh_repo`, `gh_file`, `gh_repo_search`, `gh_repo_create`, `gh_repo_edit` | 仓库元数据、文件内容、搜索、创建与编辑。 |
+| `gh_issue_search`, `gh_explore`, `gh_find_repos` | 全局 issue/仓库搜索与多轴主题探索。 |
+| `pr_apply_suggestion`, `gh_pull_commit_signatures`, `gh_generate_pr_summary` | 应用评审建议、审计提交签名、生成 PR 摘要。 |
+| `gh_discussion_list`, `gh_discussion_view`, `gh_discussion_create`, `gh_discussion_comment` | 通过 GraphQL 访问 GitHub Discussions；创建与评论需要 `confirm: true`。 |
+| `gh_changelog_generate`, `gh_community_scaffold`, `gh_release_preflight` | Conventional changelog、社区健康文件脚手架、发布前审计。 |
+| `gh_security_alerts`, `gh_dependabot_alert_view`, `gh_token_audit` | Dependabot/CodeQL/secret scanning 警报与 token 权限诊断。 |
+| `gh_webhook_simulate` | 规范 webhook 负载模拟；向 `targetUrl` 投递需要 `confirm: true`。 |
+| `gh_run_diagnose`, `gh_run_failure_inspector` | 基于失败步骤日志的结构化 CI 故障诊断。 |
+| `gh_mirror_status`, `gh_mirror_sync` | 镜像状态与净化镜像同步。 |
+
 ### 文件与分支
 
 无需本地检出即可发布内容：提交按 git 的方式组装。
@@ -227,10 +244,11 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 
 ## 界面
 
-插件提供四个小界面，除两处明确确认外均为只读：
+插件提供若干小界面；读取不改变状态，写入通过显式确认或宿主审批：
 
+- **插件卡片中的更新。** 显示已安装与可用版本、更新徽标、明确更新按钮与重启提示。
 - **插件卡片中的访问状态。** 来源、账号、权限范围、剩余速率限制与缓存状态。数据来自仅本机可访问的宿主路由，访问值不会进入对话。状态：加载中、未配置（附指引）、正常、错误。
-- **Source Control 标签页**（会话视图环）：仓库路径与分支的 ahead/behind、变更分组（冲突、已暂存、已修改、未跟踪）、所选文件的差异面板、进行中的 merge/rebase 提示，以及分支、标签与 stash。目前只读：提交栏与分支/stash 操作是下一步。
+- **Source Control 标签页**（会话视图环）：仓库路径与分支的 ahead/behind、变更分组（冲突、已暂存、已修改、未跟踪）、所选文件的差异面板、进行中的 merge/rebase 提示，以及分支、标签与 stash，并提供提交栏与分支/stash 操作（危险操作会先确认）。
 - **侧边栏 GitHub 面板**——同时注册到 better-sidebar 与内置右侧栏。带公开搜索的仓库切换器、带文件预览的 Code 树，以及 Issues、Pull requests、Actions、Inbox 四个标签。
 - **输入框上方的 Pull Request 条**。当分支存在上游没有的提交时出现；其按钮把指令复制到剪贴板而不是直接写入——调用仍走正常的审批链路。
 
@@ -239,23 +257,15 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 ## 安全边界
 
 - token 只存在于 DSH 凭据服务，设置中只有名称；
-- 读取操作不改变状态；写入需要显式 `confirm` 参数，删除仓库、转移仓库、删除组织会被直接拒绝。是否显示确认提示由宿主的审批机制决定——本插件不自行运行审批关卡；
+- 读取操作不改变状态；破坏性/不可逆操作（删除文件、分支、标签、release、资产、变量、密钥、ruleset、分支保护，force-push，发布/同步镜像，dispatch/cancel 运行，应用 suggestion，投递 webhook）需要显式 `confirm: true`；普通写入依赖宿主审批机制——本插件不自行运行审批关卡。删除/转移仓库与删除组织会被直接拒绝；
 - 客户端不会输出 token，失败以返回值形式报告（`ok: false` 及 `status`、`code`、`rateLimit`），
   不会中断整个回合；
 - `gh_review` 的发现是确定性规则：指出需要关注的地方，绝不冒充正确性结论。
 
-## 路线图
+## 发布
 
-按顺序的发布阻塞项：
-
-1. **功能对齐** —— `pr_create`、`pr_update`、`pr_merge`、`gh_review`、`review_post`、
-   `gh_issue`、`issue_open`、`issue_comment`、`issue_close`、`gh_search`、
-   `gh_repo_search`、`gh_repo`、`gh_file`、`gh_checks`、`ci_run`。
-2. **镜像** —— `gh_mirror_check`、`gh_mirror_publish`：净化后的产品树（白名单取自
-   `package.json → files`），在镜像分支之上一个提交，fast-forward，绝不 force。
-3. **工作流运行** —— `gh_run_list/view/rerun/cancel/logs`。
-4. **仓库设置** —— secrets、variables、rulesets、分支保护、`gh_repo_create`、`gh_repo_edit`。
-5. 插件页设置卡片、`en`/`zh` 语言包、设计契约。
+发布在 worktree 中检查，在隔离测试服务器验证后发布到 npm 与 GitHub 镜像；发布说明见
+`CHANGELOG.md`。
 
 ## 开发
 

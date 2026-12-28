@@ -1,3 +1,16 @@
+## 0.6.26 (2026-12-28)
+
+### Fixed
+- **Private host credentials removed from triage (#150)**: `lib/tools/triage.js` no longer reads a host credential file or another account's token; Gitea token resolution goes through `resolveAccess` (DSH credential, then `GITEA_TOKEN`/pinned source) and a guard test rejects absolute host paths or agent-token lookups in `lib/`.
+- **Collaboration tool registration (#192)**: `lib/tools/register-collab.js` defines its own `withRepo` helper; eight tools (`pr_apply_suggestion`, `gh_pull_commit_signatures`, `gh_triage_external_issues`, `gh_discussion_*`, `gh_issue_mirror_sync`) no longer throw `ReferenceError` on invocation.
+- **Updater DSH home and profile resolution (#160)**: `lib/updater.js` uses the shared `lib/kit/dsh-home.js` resolver, honors `DSH_HOME`, trims empty values and blocks automatic updates when the `--profile` name conflicts with `DSH_PROFILE_DIR`.
+
+### Verified
+- **Dead exports (#151)**: `listDeploymentStatuses`, `clearMatrixCache` and `getTag` have production consumers since 0.6.21 (#153); preflight no longer reports them.
+
+### Changed (audit follow-up)
+- **Audit fixes (#194-#208)**: GitHubPanel matrix state and render crash fixed; `gh_community_scaffold` import restored; `gh_explore` report path restricted to the temporary directory; webhook fixtures anonymised and `targetUrl` delivery requires `confirm: true` with URL validation; Gitea triage/mirror tools require explicit owner/base URL; `interceptLinks` wired through status payload, card and panel; one-click updater UI added with canonical `/api/dsh-github-ops/update` endpoint and `DSH_PROFILE` handling; client lifecycle cleanup via `ctx.effect`; cache invalidation and `gh_help` groups extended; docs refreshed.
+
 ## 0.6.25 (2026-12-27)
 
 ### Compatibility
@@ -7,7 +20,7 @@
 ## 0.6.24 (2026-12-24)
 
 ### Added
-- Vendored internal dsh-plugin-kit 0.2.0 into lib/kit/ (no runtime package dependency).
+- Vendored internal dsh-plugin-kit 0.2.1 into lib/kit/ (no runtime package dependency).
 - Standard files and scripts/dsh-plugin-check.mjs; npm run check:self.
 
 ## 0.6.22 (2026-12-14)
