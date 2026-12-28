@@ -1,3 +1,8 @@
+## 0.6.27 (2026-12-28)
+
+### Fixed
+- **Updater CLI symlink resolution (#210, hotfix)**: `findDshCliEntry` resolves the real path of a global `dsh` binary (npm/nvm symlink) before looking for the `@deepseek-ai/dsh` manifest, so `canAutoUpdate` is true when the CLI is installed via symlink.
+
 ## 0.6.26 (2026-12-28)
 
 ### Fixed
