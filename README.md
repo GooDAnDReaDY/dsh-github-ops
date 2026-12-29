@@ -179,6 +179,8 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_actions_health` | CI health analytics: success rate, flaky commits/branches, P50/P95 duration trend, top failing workflows/jobs (read-only). |
 | `gh_actions_caches` | List Actions caches with usage summary (MB / 10 GB limit) (read-only). |
 | `gh_actions_cache_delete` | Delete an Actions cache by id or key (requires `confirm: true`). |
+| `gh_workflow_secrets_audit` | Compare `secrets.*`/`vars.*` references in `.github/workflows` with repository, organization and environment names; reports missing/unused names and degrades on 403 (read-only). |
+| `gh_workflow_supply_chain_audit` | Audit workflow actions for mutable branch/tag refs, broad or missing permissions and outdated runtime majors; optional `resolveShas: true` resolves tag commits with deduplication (read-only). |
 
 ### Repository settings
 
@@ -397,18 +399,17 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.33) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.34) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.33 UI acceptance: pre-push guardrails settings, bisect bar and guardrails card](media/visual-verification.png)
+![GitHub ops 0.6.34 UI acceptance: settings installed version and Reflog Recovery drawer](media/visual-verification.png)
 
-What the picture shows: the settings card with the **Pre-push guardrails** switch (`prePushGuardrails`,
-enabled by default) and installed version 0.6.33; and the Source Control tab with the active **Bisect in
-progress** bar (`Good` / `Bad` / `Skip` / `Reset`, step and estimated remaining steps) plus the
-**Push blocked by pre-push guardrails** card listing a masked secret (`ghp_…[masked]`), a large file,
-a conflict marker and a Conventional Commit warning with **Push anyway** / **Cancel push** actions.
-The Source Control state uses a demo repository payload on the test contour; all frames come from
-the exact candidate.
+What the picture shows: the settings card with installed version 0.6.34; and the Source Control tab
+with the collapsible **Reflog Recovery** drawer populated from a real local git reflog: short SHA,
+`HEAD@{N}`, action (`reset` / `commit`), relative time, **Recover to branch** buttons and the inline
+recovery branch field prefilled with `recovery/0796bf1` plus **Create branch**. The reflog entries and
+the recovery branch endpoint come from the candidate on the test contour; all frames come from the
+exact candidate.
 
 ## License
 

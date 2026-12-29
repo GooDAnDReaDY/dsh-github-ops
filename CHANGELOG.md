@@ -1,3 +1,10 @@
+## 0.6.34 (2026-12-29)
+
+### Added
+- **Workflow Secrets & Variables Drift Checker (#182)**: `lib/tools/workflow-audit.js` (`auditWorkflowSecretsDrift`) scans `.github/workflows/*.yml|*.yaml` for `secrets.*` and `vars.*` (including multiline expressions and `if:` conditions, ignoring `GITHUB_TOKEN`), detects job `environment:` names, compares against repository/organization/environment names only (never values), reports `missingSecrets`, `missingVariables`, `unusedSecrets`, `unusedVariables` and degrades gracefully with a warning on 403 for organization-level names; tool `gh_workflow_secrets_audit` with presentation hook.
+- **GitHub Actions Supply-Chain & SHA Pinning Auditor (#183)**: `auditWorkflowSupplyChain` detects `unpinned_branch`, `unpinned_tag`, `broad_permissions` and `deprecated_runtime`, skips local and docker actions, resolves tag SHAs with per-action deduplication when `resolveShas: true` and returns `owner/action@<40-hex> # <tag>` replacements; tool `gh_workflow_supply_chain_audit` with presentation hook.
+- **Interactive Git Reflog & Recovery Drawer (#184)**: `parseReflog` and `GET /dsh-github-ops/scm?what=reflog&limit=40`; safe non-destructive `recoverBranch` action (`git branch <name> <sha>`) with SHA/branch validation; collapsible **Reflog Recovery** drawer in `SourceControlView` with short SHA, selector, action, relative time, inline recovery branch field and create button.
+
 ## 0.6.33 (2026-12-29)
 
 ### Added
