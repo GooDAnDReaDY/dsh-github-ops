@@ -86,6 +86,7 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `showProfileSelector` | `true` | Show the active connection profile and selector in the sidebar GitHub panel header. |
 | `showCodeowners` | `true` | Show required CODEOWNERS owners for changed files in the PR review workspace. |
 | `showInboxActions` | `true` | Show the Actionable only filter and Mark read buttons in the Inbox tab. |
+| `prePushGuardrails` | `true` | Audit outgoing commits for secrets, large files and conflict markers before pushing from Source Control. Blocking findings require explicit confirmation. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
 | `guidanceText` | *(empty)* | Replace that paragraph with your own text. |
 | `oauthClientId` | the public `gh` CLI application | OAuth application used by `gh_auth_login`. |
@@ -290,6 +291,10 @@ These publish content without a local checkout: the client builds a commit the w
 | `gh_upload_project` | Create a repository, publish files into it and optionally open a pull request — one call. An existing repository is used as is instead of failing. |
 | `gh_delete_file` | Delete one file (the blob sha is resolved first). Requires `confirm: true`. |
 | `gh_delete_branch` | Delete a branch. Requires `confirm: true`. |
+| `gh_repo_bootstrap` | Create a repository from a GitHub template in one call: validates `is_template`, supports `dryRun: true`, requires `confirm: true`, waits for the default branch, then applies topics, non-secret Actions variables and branch protection with a per-step report. |
+| `gh_commit_prs` | List pull requests associated with a commit SHA, including author, state and description (read-only). |
+| `gh_bisect` | Drive a local git bisect step by step: `status`, `start` (requires a clean working tree), `good`, `bad`, `skip` or `reset`. Never runs arbitrary commands. |
+| `gh_scm_push_check` | Audit outgoing local commits offline for secrets (masked), large files, conflict markers and Conventional Commit warnings (read-only). |
 
 ### Account and sign-in
 
@@ -392,18 +397,18 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.32) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.33) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.32 UI acceptance: profiles settings, CODEOWNERS strip and smart Inbox](media/visual-verification.png)
+![GitHub ops 0.6.33 UI acceptance: pre-push guardrails settings, bisect bar and guardrails card](media/visual-verification.png)
 
-What the picture shows: the settings card with `profilesJson`, `activeProfile` and the new switches
-(`showProfileSelector`, `showCodeowners`, `showInboxActions`) plus installed version 0.6.32; the PR
-Review Workspace with the profile selector (`work`), Stack strip and **Code owners**
-`@platform-team, @security-team` from `.github/CODEOWNERS`; and the Smart Inbox tab with
-high/normal/low priority badges, the **Actionable only** filter and **Mark read** buttons. Panel
-states use demo repository/PR/notification data on the test contour; all frames come from the exact
-candidate.
+What the picture shows: the settings card with the **Pre-push guardrails** switch (`prePushGuardrails`,
+enabled by default) and installed version 0.6.33; and the Source Control tab with the active **Bisect in
+progress** bar (`Good` / `Bad` / `Skip` / `Reset`, step and estimated remaining steps) plus the
+**Push blocked by pre-push guardrails** card listing a masked secret (`ghp_…[masked]`), a large file,
+a conflict marker and a Conventional Commit warning with **Push anyway** / **Cancel push** actions.
+The Source Control state uses a demo repository payload on the test contour; all frames come from
+the exact candidate.
 
 ## License
 

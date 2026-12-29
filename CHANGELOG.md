@@ -1,3 +1,10 @@
+## 0.6.33 (2026-12-29)
+
+### Added
+- **Interactive Git Bisect Helper (#179)**: `parseBisectLog` and `scmPayload.bisect` report an active session, current step and estimated remaining steps from `.git/BISECT_LOG`/`BISECT_START`; safe step-wise actions `bisectStart`, `bisectGood`, `bisectBad`, `bisectSkip`, `bisectReset` with strict SHA/branch validation and clean-working-tree guard before start; `findCommitPullRequests` and read-only tool `gh_commit_prs`; `gh_bisect` tool; compact bisect bar with Good / Bad / Skip / Reset in Source Control.
+- **Pre-Push Local Guardrails (#180)**: `lib/scm-guardrails.js` (`auditOutgoingCommits`) audits outgoing commits offline for masked secret patterns, files over `maxFileBytes`, conflict markers and Conventional Commit warnings; `GET /dsh-github-ops/scm?preflight=push`; tool `gh_scm_push_check`; `prePushGuardrails` setting (volatile, default true); Source Control shows a blocking findings card before push and requires explicit “Push anyway” or cancel.
+- **Repository Template & Bootstrap Wizard (#181)**: `createRepoFromTemplate` validates template and target, checks `is_template`, supports `dryRun`, requires `confirm: true`, generates from template, retries default branch readiness, applies topics, non-secret Actions variables and branch protection with per-step partial-failure reporting; tool `gh_repo_bootstrap` and presentation hook; secret-like variable names and secret values are rejected.
+
 ## 0.6.32 (2026-12-29)
 
 ### Added
