@@ -63,6 +63,8 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `tokenSource` | `auto` | Where access comes from: `auto` tries the DSH credential, then the environment variable, then the `gh` CLI session; pin it to `credentials`, `env` or `gh`. |
 | `defaultRepository` | *(empty)* | `owner/repo` used by tools that omit `repository`. |
 | `baseUrl` | `https://api.github.com` | API base; change it for GitHub Enterprise. |
+| `profilesJson` | *(empty)* | Optional JSON array/object of connection profiles: `name`, `host`, `baseUrl`, `tokenEnv`, `tokenSource`, `defaultRepository`. Only credential names, never tokens. |
+| `activeProfile` | *(empty)* | Explicit profile name from `profilesJson`; empty means host match by origin remote, then base settings. |
 | `timeoutMs` | `30000` | Per-request timeout. |
 | `maxRetries` | `2` | Retries for a failed read (never for a write). |
 | `reviewRulesJson` | *(empty)* | Review-rule overrides as JSON: `sensitivePaths`, `sensitiveSeverity`, `attentionPaths`, `migrationPaths`, `testsRequired`, `sourcePatterns`, `testPatterns`, `largeDiffLines`. |
@@ -81,6 +83,9 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `showShareGistButton` | `true` | Show Share as Gist buttons in CI diagnostics and Changelog preview. |
 | `showRunArtifacts` | `true` | Show the artifacts list with sizes and expiry inside CI run cards in the Actions tab. |
 | `showPrStack` | `true` | Show the stack navigation strip with parent and child PR links in the PR review workspace. |
+| `showProfileSelector` | `true` | Show the active connection profile and selector in the sidebar GitHub panel header. |
+| `showCodeowners` | `true` | Show required CODEOWNERS owners for changed files in the PR review workspace. |
+| `showInboxActions` | `true` | Show the Actionable only filter and Mark read buttons in the Inbox tab. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
 | `guidanceText` | *(empty)* | Replace that paragraph with your own text. |
 | `oauthClientId` | the public `gh` CLI application | OAuth application used by `gh_auth_login`. |
@@ -145,6 +150,7 @@ a single confirmation cannot make those safe.
 | `gh_pr_stacks` | Detect stacked PR chains, branching stacks, cycles and orphaned PRs from open PR base/head branches (read-only). |
 | `gh_pr_stack_sync` | Preview or update stack navigation blocks between `<!-- dsh-stack:start/end -->` markers; dryRun defaults to true, writing needs `dryRun: false` and `confirm: true`. |
 | `gh_pr_retarget` | Retarget a stacked PR to a new base branch (requires `confirm: true`). |
+| `gh_codeowners_check` | Match changed PR files against CODEOWNERS and suggest reviewers from recent history, excluding the PR author and bots (read-only). |
 | `gh_triage_external_issues` | Scan external GitHub issues and draft (or create with `sync: true` and `confirm: true`) canonical Gitea issues. Gitea access resolves from the DSH credential or `GITEA_TOKEN`, never a host path. |
 | `gh_issue_mirror_sync` | Bi-directional comment/state mirror between a GitHub issue and a Gitea issue (preview by default; mutations need `confirm: true`). |
 
@@ -205,6 +211,14 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_package_versions` | List package versions with container tags, created date and untagged flag. |
 | `gh_package_version_delete` | Delete one package version by id (requires `confirm: true`; token needs `delete:packages`). |
 | `gh_package_prune_untagged` | Dry-run by default; delete untagged container versions older than N days only with `dryRun: false` and `confirm: true`; tagged versions are never touched. |
+
+### Notifications Inbox
+
+| Tool | What it does |
+|---|---|
+| `gh_notifications_list` | List notifications prioritized as high/normal/low with repository, type, number and unread state; supports reason and repository filters (read-only). |
+| `gh_notification_read` | Mark a notification thread as read (requires `confirm: true`). |
+| `gh_notification_mute` | Mute a notification thread (requires `confirm: true`). |
 
 ### Actions Artifacts, SBOM and Attestations
 
@@ -378,16 +392,18 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.31) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.32) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.31 UI acceptance: settings switches, PR stack strip, Actions run artifacts](media/visual-verification.png)
+![GitHub ops 0.6.32 UI acceptance: profiles settings, CODEOWNERS strip and smart Inbox](media/visual-verification.png)
 
-What the picture shows: the settings card with the new switches (`showRunArtifacts`, `showPrStack`)
-and installed version 0.6.31; the PR Review Workspace with the compact **Stack** strip
-(`#41 → #42 → #43`) and Parent/Child quick-switch buttons alongside the Review Checklist; and the
-Actions run card showing artifacts with size, expiry date and an `EXPIRED` badge. Panel states use
-demo repository/PR/CI data on the test contour; all frames come from the exact candidate.
+What the picture shows: the settings card with `profilesJson`, `activeProfile` and the new switches
+(`showProfileSelector`, `showCodeowners`, `showInboxActions`) plus installed version 0.6.32; the PR
+Review Workspace with the profile selector (`work`), Stack strip and **Code owners**
+`@platform-team, @security-team` from `.github/CODEOWNERS`; and the Smart Inbox tab with
+high/normal/low priority badges, the **Actionable only** filter and **Mark read** buttons. Panel
+states use demo repository/PR/notification data on the test contour; all frames come from the exact
+candidate.
 
 ## License
 

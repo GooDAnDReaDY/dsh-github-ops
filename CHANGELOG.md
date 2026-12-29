@@ -1,3 +1,14 @@
+## 0.6.32 (2026-12-29)
+
+### Added
+- **Multi-Account / GHE Profiles (#176)**: `profilesJson` and `activeProfile` settings; `parseProfilesJson` validates names, hosts, HTTP(S) base URLs, token sources and default repositories, rejects secret fields and never stores tokens; `resolveProfile` selects explicit profile → remote host match (SSH/HTTPS) → base settings; client pool keyed by profile + token fingerprint with isolated caches; per-call `profile` parameter; status payload exposes configured profiles and active profile without secrets; profile selector in settings and sidebar panel header, gated by `showProfileSelector`.
+- **CODEOWNERS Inspector and Reviewer Suggester (#177)**: `lib/tools/codeowners.js` (`parseCodeowners`, `matchCodeowners` with last-match-wins and ReDoS-safe globs, `suggestReviewers` with max 10 history lookups, PR author/bot exclusion and graceful missing-file fallback); tool `gh_codeowners_check`; required owners strip in `PRReviewWorkspace`, gated by `showCodeowners`.
+- **Smart GitHub Notifications Inbox (#178)**: `lib/tools/notifications.js` (`listNotifications` with high/normal/low priority, repo/type/number extraction and reason filters; `markNotificationRead` and `muteNotificationThread` with strict confirm guards); tools `gh_notifications_list`, `gh_notification_read`, `gh_notification_mute`; panel `what=notifications`; trusted write route `POST /dsh-github-ops/notifications`; Inbox tab with Actionable only filter, Mark read button and PR notification click opening `PRReviewWorkspace`, gated by `showInboxActions`; `notifications` token-audit scope.
+
+### Fixed (audit release 6)
+- Inbox Mark read includes the selected profile query so it acts with the profile the panel is showing (#247).
+- Profile status resolves the active profile against the origin remote host when `activeProfile` is empty (#248).
+
 ## 0.6.31 (2026-12-28)
 
 ### Added

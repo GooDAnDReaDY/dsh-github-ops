@@ -62,6 +62,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `tokenSource` | `auto` | Откуда берётся доступ: `auto` — креденшел DSH, затем переменная окружения, затем сессия `gh`; можно зафиксировать `credentials`, `env` или `gh`. |
 | `defaultRepository` | пусто | `owner/repo`, если в вызове инструмента репозиторий не указан. |
 | `baseUrl` | `https://api.github.com` | База API; меняется для GitHub Enterprise. |
+| `profilesJson` | *(пусто)* | JSON-массив/объект профилей подключения: `name`, `host`, `baseUrl`, `tokenEnv`, `tokenSource`, `defaultRepository`. Только имена учётных данных, никогда токены. |
+| `activeProfile` | *(пусто)* | Явное имя профиля из `profilesJson`; пусто — совпадение host по origin remote, затем базовые настройки. |
 | `timeoutMs` | `30000` | Таймаут одного запроса. |
 | `maxRetries` | `2` | Повторы для неудачного чтения (запись не повторяется). |
 | `reviewRulesJson` | пусто | Переопределение правил ревью в JSON: `sensitivePaths`, `sensitiveSeverity`, `attentionPaths`, `migrationPaths`, `testsRequired`, `sourcePatterns`, `testPatterns`, `largeDiffLines`. |
@@ -80,6 +82,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showShareGistButton` | `true` | Показывать кнопки Share as Gist в диагностике CI и предпросмотре Changelog. |
 | `showRunArtifacts` | `true` | Показывать список артефактов с размером и сроком истечения в карточке CI-запуска во вкладке Actions. |
 | `showPrStack` | `true` | Показывать полоску стека с переходами к родительскому и дочерним PR в PR Review Workspace. |
+| `showProfileSelector` | `true` | Показывать активный профиль подключения и селектор в шапке боковой панели GitHub. |
+| `showCodeowners` | `true` | Показывать обязательных CODEOWNERS для изменённых файлов в PR Review Workspace. |
+| `showInboxActions` | `true` | Показывать фильтр Actionable only и кнопки Mark read во вкладке Inbox. |
 | `guidance` | `true` | Добавлять короткий абзац о плагине в системный промпт. |
 | `guidanceText` | *(пусто)* | Заменить этот абзац своим текстом. |
 | `oauthClientId` | публичное приложение `gh` CLI | OAuth-приложение, которым пользуется `gh_auth_login`. |
@@ -144,6 +149,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_pr_stacks` | Обнаружение стеков PR (линейных и ветвящихся), циклов и сирот по base/head открытых PR (только чтение). |
 | `gh_pr_stack_sync` | Предпросмотр или обновление блока навигации стека между маркерами `<!-- dsh-stack:start/end -->`; по умолчанию `dryRun: true`, запись — с `dryRun: false` и `confirm: true`. |
 | `gh_pr_retarget` | Перенацеливание стекового PR на новую base-ветку (нужно `confirm: true`). |
+| `gh_codeowners_check` | Сопоставление изменённых файлов PR с CODEOWNERS и рекомендация ревьюеров по истории, без автора PR и ботов (только чтение). |
 | `gh_triage_external_issues` | Сканирует внешние GitHub issue и готовит (при `sync: true` и `confirm: true` — создаёт) каноничные issue в Gitea. Доступ к Gitea берётся из DSH-креденшела или `GITEA_TOKEN`, без путей хоста. |
 | `gh_issue_mirror_sync` | Двусторонняя синхронизация комментариев и состояния между issue GitHub и Gitea (по умолчанию preview; изменения требуют `confirm: true`). |
 
@@ -211,6 +217,14 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_package_versions` | Версии пакета с тегами контейнера, датой создания и флагом untagged. |
 | `gh_package_version_delete` | Удалить версию пакета по id (нужно `confirm: true`; токену нужен `delete:packages`). |
 | `gh_package_prune_untagged` | По умолчанию dry-run; удаление untagged-версий старше N дней только при `dryRun: false` и `confirm: true`; тегированные версии не трогаются. |
+
+### Уведомления (Inbox)
+
+| Инструмент | Что делает |
+|---|---|
+| `gh_notifications_list` | Список уведомлений с приоритетами high/normal/low, репозиторием, типом, номером и статусом непрочитанного; фильтры по причине и репозиторию (только чтение). |
+| `gh_notification_read` | Пометить тред уведомления прочитанным (нужно `confirm: true`). |
+| `gh_notification_mute` | Заглушить тред уведомления (нужно `confirm: true`). |
 
 ### Артефакты Actions, SBOM и Attestations
 

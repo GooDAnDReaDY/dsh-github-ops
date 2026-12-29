@@ -60,6 +60,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `tokenSource` | `auto` | 访问来源：`auto` 依次尝试 DSH 凭据、环境变量与 `gh` CLI 会话；可固定为 `credentials`、`env` 或 `gh`。 |
 | `defaultRepository` | 空 | 未传 `repository` 时使用的 `owner/repo`。 |
 | `baseUrl` | `https://api.github.com` | API 地址，GitHub Enterprise 时修改。 |
+| `profilesJson` | *(空)* | 可选的 JSON 数组/对象连接配置：`name`、`host`、`baseUrl`、`tokenEnv`、`tokenSource`、`defaultRepository`。只保存凭据名称，绝不保存令牌。 |
+| `activeProfile` | *(空)* | profilesJson 中的显式配置名称；留空则按 origin remote 主机匹配，再回退到基础设置。 |
 | `timeoutMs` | `30000` | 单次请求超时。 |
 | `maxRetries` | `2` | 读取失败时的重试次数（写入不重试）。 |
 | `reviewRulesJson` | 空 | 以 JSON 覆盖评审规则：`sensitivePaths`、`sensitiveSeverity`、`attentionPaths`、`migrationPaths`、`testsRequired`、`sourcePatterns`、`testPatterns`、`largeDiffLines`。 |
@@ -78,6 +80,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showShareGistButton` | `true` | 在 CI 诊断和更新日志预览中显示 Share as Gist 按钮。 |
 | `showRunArtifacts` | `true` | 在 Actions 标签页的 CI 运行卡片中显示包含大小和过期时间的产物列表。 |
 | `showPrStack` | `true` | 在 PR 审查工作区显示包含父/子 PR 链接的栈导航条。 |
+| `showProfileSelector` | `true` | 在侧边栏 GitHub 面板头部显示当前连接配置和选择器。 |
+| `showCodeowners` | `true` | 在 PR 审查工作区显示变更文件所需的 CODEOWNERS 所有者。 |
+| `showInboxActions` | `true` | 在收件箱标签页显示 Actionable only 过滤器和 Mark read 按钮。 |
 | `guidance` | `true` | 在系统提示中加入一段关于本插件的简短说明。 |
 | `guidanceText` | *(空)* | 用自定义文本替换该说明。 |
 | `oauthClientId` | 公开的 `gh` CLI 应用 | `gh_auth_login` 使用的 OAuth 应用。 |
@@ -141,6 +146,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_pr_stacks` | 根据开放 PR 的 base/head 分支检测 PR 栈（线性与分支）、环和孤立 PR（只读）。 |
 | `gh_pr_stack_sync` | 预览或更新 `<!-- dsh-stack:start/end -->` 标记之间的栈导航块；默认 `dryRun: true`，写入需 `dryRun: false` 与 `confirm: true`。 |
 | `gh_pr_retarget` | 将栈中的 PR 重新指向新的 base 分支（需要 `confirm: true`）。 |
+| `gh_codeowners_check` | 将变更文件与 CODEOWNERS 匹配，并按近期历史推荐审查者，排除 PR 作者和机器人（只读）。 |
 | `gh_triage_external_issues` | 扫描外部 GitHub issue，并生成（`sync: true` 且 `confirm: true` 时创建）规范的 Gitea issue。Gitea 访问来源于 DSH 凭据或 `GITEA_TOKEN`，绝不读取主机路径。 |
 | `gh_issue_mirror_sync` | 在 GitHub issue 与 Gitea issue 之间双向同步评论与状态（默认仅预览；变更需要 `confirm: true`）。 |
 
@@ -207,6 +213,14 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_package_versions` | 列出包版本，包含容器标签、创建时间与 untagged 标记。 |
 | `gh_package_version_delete` | 按 id 删除包版本（需要 `confirm: true`；令牌需要 `delete:packages`）。 |
 | `gh_package_prune_untagged` | 默认 dry-run；仅在 `dryRun: false` 且 `confirm: true` 时删除超过 N 天的 untagged 容器版本；绝不删除带标签的版本。 |
+
+### 通知收件箱
+
+| 工具 | 作用 |
+|---|---|
+| `gh_notifications_list` | 列出按 high/normal/low 优先级排序的通知，包含仓库、类型、编号与未读状态；支持按原因和仓库过滤（只读）。 |
+| `gh_notification_read` | 将通知线程标为已读（需要 `confirm: true`）。 |
+| `gh_notification_mute` | 静音通知线程（需要 `confirm: true`）。 |
 
 ### Actions 产物、SBOM 与 Attestations
 
