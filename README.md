@@ -110,6 +110,7 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `gh_release_asset_delete` | Delete a release asset by ID (requires `confirm: true`). |
 | `gh_release_checksums` | Compute streaming SHA-256 checksums for local files and upload canonical `SHA256SUMS.txt` to a release (requires `confirm: true`). |
 | `gh_release_notes_generate` | Generate release notes for a tag from merged PRs and commits (read-only). |
+| `gh_release_rollback` | Plan or execute a non-destructive rollback: idempotent warning on the bad release, optional prerelease, mark fallback latest, optional hotfix branch; dryRun by default, execution needs `dryRun: false` and `confirm: true`. |
 
 `gh_release_edit` with `makeLatest: true` is the step that keeps the repository badge on
 the current version: creating older releases afterwards otherwise moves “Latest” back.
@@ -154,6 +155,10 @@ a single confirmation cannot make those safe.
 | `gh_codeowners_check` | Match changed PR files against CODEOWNERS and suggest reviewers from recent history, excluding the PR author and bots (read-only). |
 | `gh_triage_external_issues` | Scan external GitHub issues and draft (or create with `sync: true` and `confirm: true`) canonical Gitea issues. Gitea access resolves from the DSH credential or `GITEA_TOKEN`, never a host path. |
 | `gh_issue_mirror_sync` | Bi-directional comment/state mirror between a GitHub issue and a Gitea issue (preview by default; mutations need `confirm: true`). |
+| `gh_milestone_list` | List milestones with open/closed counts, progressPct, due date and overdue flag (read-only). |
+| `gh_milestone_create` | Create a milestone with ISO 8601 due date (requires `confirm: true`). |
+| `gh_milestone_update` | Update title, description, state or due date of a milestone (requires `confirm: true`). |
+| `gh_milestone_notes` | Generate a label-grouped Markdown release-notes draft from closed milestone issues and PRs (read-only). |
 
 ### Mirror publication
 
@@ -204,6 +209,8 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_user_repos` | A user's or organization's repositories sorted by stars. |
 | `gh_trending` | Recently created repositories by stars, optionally filtered by language (uses the search quota). |
 | `gh_commits` | Recent commits, optionally since a timestamp and on a specific branch. |
+| `gh_pr_velocity` | Cycle time median/p90/avg, time to first non-author review, PR size distribution and top reviewers (read-only, capped). |
+| `gh_code_hotspots` | Top changed files with change frequency and churn over recent commits (read-only). |
 | `gh_help` | Every tool of this plugin, grouped by area, built from the registrations so it cannot go stale. |
 
 ### GitHub Packages and GHCR
@@ -399,17 +406,16 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.34) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.35) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.34 UI acceptance: settings installed version and Reflog Recovery drawer](media/visual-verification.png)
+![GitHub ops 0.6.35 UI acceptance: installed settings and milestone progress bars in Issues tab](media/visual-verification.png)
 
-What the picture shows: the settings card with installed version 0.6.34; and the Source Control tab
-with the collapsible **Reflog Recovery** drawer populated from a real local git reflog: short SHA,
-`HEAD@{N}`, action (`reset` / `commit`), relative time, **Recover to branch** buttons and the inline
-recovery branch field prefilled with `recovery/0796bf1` plus **Create branch**. The reflog entries and
-the recovery branch endpoint come from the candidate on the test contour; all frames come from the
-exact candidate.
+What the picture shows: the settings card with installed version 0.6.35; and the GitHub sidebar panel
+on the **Issues** tab with compact active milestone progress bars: `#7 v1.0` at 75% (6/8, due
+2027-01-15), `#8 v1.1 hotfix` with the **OVERDUE** badge at 40% (2/5, due 2026-12-01), and
+`#9 Backlog` at 0% (0/0), followed by the issue list. Milestone panel data comes from demo repository
+state on the test contour; all frames come from the exact candidate.
 
 ## License
 

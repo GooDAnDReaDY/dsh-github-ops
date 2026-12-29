@@ -1,3 +1,10 @@
+## 0.6.35 (2026-12-29)
+
+### Added
+- **Release Rollback & Hotfix Assistant (#185)**: `planOrExecuteRollback` in `lib/tools/releases.js` finds the bad release and explicit or nearest previous stable fallback, returns a detailed dry-run plan by default with no writes, and after `dryRun: false` + `confirm: true` prepends an idempotent `> [!WARNING] Rolled back…` block, optionally marks the bad release prerelease, marks the fallback as `make_latest: 'true'`, and optionally creates a `hotfix/<tag>` branch from the bad tag SHA; tags and releases are never deleted; tool `gh_release_rollback` with presentation hook.
+- **Milestones & Release Progress Tracker (#186)**: `lib/tools/milestones.js` (`listMilestones`, `createMilestone`, `updateMilestone`, `milestoneReleaseNotes`) with progressPct (0/0 safe), overdue flag, ISO 8601 dueOn validation, confirm guards, label-grouped Markdown release notes; tools `gh_milestone_list`, `gh_milestone_create`, `gh_milestone_update`, `gh_milestone_notes` with presentation hooks; panel `what=milestones` and compact active milestone progress bars in the Issues tab.
+- **PR Velocity & Code Hotspots Analytics (#187)**: `analyzePrVelocity` (cycle time median/p90/avg, time to first non-author review, size distribution and large PR percentage, top reviewers; hard cap 50 PRs / 20 review lookups) and `analyzeCodeHotspots` (file change frequency and churn over recent commits, capped detail lookups); lossless zero-safe metrics on empty repositories; tools `gh_pr_velocity` and `gh_code_hotspots` with presentation hooks.
+
 ## 0.6.34 (2026-12-29)
 
 ### Added
