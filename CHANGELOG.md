@@ -1,3 +1,10 @@
+## 0.6.36 (2026-12-29)
+
+### Added
+- **Commit Signature Verification Audit (#188)**: `auditCommitSignatures` in `lib/tools/pulls.js` audits PR commits (`number`) or branch commits (`ref`, `limit`) using GitHub `commit.verification`: total/verified/unverified counts, `allVerified`, `byReason` grouping (`unsigned`, `expired_key`, `unknown_key`, `bad_email`, ...), unverified commit list with first message line; tool `gh_commit_signatures` with presentation hook; `Unsigned commits: N` warning badge in the `PRReviewWorkspace` header (data included by the PR review route).
+- **GitHub Pages & Preview Deployments Inspector (#189)**: `getPagesStatus` (Pages settings + latest build, 404/403 degrade to `enabled: false`) and `getPrPreviewUrls` (deployments by `head.sha`, latest status per deployment, only safe `http:`/`https:` URLs, unsafe schemes dropped); tools `gh_pages_status` and `gh_pr_previews` with presentation hooks; clickable preview chips in the `PRReviewWorkspace` header with `rel="noopener noreferrer"` and URL protocol validation.
+- **DSH 0.4 compatibility verification (#190)**: confirmed `engines.dsh` and all DSH peer ranges accept `0.4.0-rc.1` with existing regression tests (`test/dsh-040-compat.test.mjs`), verified install/load/routes/UI on production DSH `0.4.0-rc.1` and MiniPC test contour.
+
 ## 0.6.35 (2026-12-29)
 
 ### Added

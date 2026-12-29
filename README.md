@@ -262,6 +262,8 @@ link to the clipboard and shows a toast notification.
 | `gh_deployment_status_list` | Statuses of one deployment (read-only). |
 | `gh_deployment_create` | Create a deployment for a ref. |
 | `gh_deployment_status_create` | Add a status to a deployment. |
+| `gh_pages_status` | Inspect GitHub Pages: enabled, URL, CNAME, HTTPS enforcement, build type, source and latest build; 404/403 degrade to `enabled: false` (read-only). |
+| `gh_pr_previews` | List preview deployments for a commit SHA with latest state and safe `http:`/`https:` environment URLs; unsafe schemes are dropped (read-only). |
 | `gh_matrix_status` | Organization repository matrix: release, npm version, CI and issues. `refresh: true` drops the cache before querying. |
 | `gh_hygiene_audit` | Cross-repository hygiene audit: branch protection/rulesets, community files, stale branches, old draft releases, security features; read-only with unknown degradation. |
 
@@ -271,7 +273,7 @@ link to the clipboard and shows a toast notification.
 |---|---|
 | `gh_repo`, `gh_file`, `gh_repo_search`, `gh_repo_create`, `gh_repo_edit` | Repository metadata, file contents, search, creation and edits. |
 | `gh_issue_search`, `gh_explore`, `gh_find_repos` | Global issue and repository search, plus multi-axis topic exploration. |
-| `pr_apply_suggestion`, `gh_pull_commit_signatures`, `gh_generate_pr_summary` | Apply a reviewer suggestion, audit commit signatures, generate the PR summary. |
+| `pr_apply_suggestion`, `gh_pull_commit_signatures`, `gh_commit_signatures`, `gh_generate_pr_summary` | Apply a reviewer suggestion, audit PR or branch commit signatures with grouped reasons, generate the PR summary. |
 | `gh_discussion_list`, `gh_discussion_view`, `gh_discussion_create`, `gh_discussion_comment` | GitHub Discussions via GraphQL; creating and commenting need `confirm: true`. |
 | `gh_changelog_generate`, `gh_community_scaffold`, `gh_release_preflight` | Conventional changelog, community health files scaffold, release preflight audit. |
 | `gh_security_alerts`, `gh_dependabot_alert_view`, `gh_token_audit` | Dependabot/CodeQL/secret-scanning alerts and token scope diagnostics. |
@@ -406,16 +408,17 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.35) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.36) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.35 UI acceptance: installed settings and milestone progress bars in Issues tab](media/visual-verification.png)
+![GitHub ops 0.6.36 UI acceptance: PR workspace Unsigned commits badge and safe preview chips](media/visual-verification.png)
 
-What the picture shows: the settings card with installed version 0.6.35; and the GitHub sidebar panel
-on the **Issues** tab with compact active milestone progress bars: `#7 v1.0` at 75% (6/8, due
-2027-01-15), `#8 v1.1 hotfix` with the **OVERDUE** badge at 40% (2/5, due 2026-12-01), and
-`#9 Backlog` at 0% (0/0), followed by the issue list. Milestone panel data comes from demo repository
-state on the test contour; all frames come from the exact candidate.
+What the picture shows: the settings card with installed version 0.6.36; and the PR Review Workspace
+header for PR #42 with the **UNSIGNED COMMITS: 2** warning badge and clickable preview chips
+**Preview: success ↗** (`https://preview.example.com/pr/42`) and **Preview: in_progress ↗**
+(`http://preview.local/pr/42`). A third deployment with a `javascript:` URL is present in the demo
+payload and is dropped by the URL protocol validation, so only the two safe chips render. PR workspace
+data comes from demo repository state on the test contour; all frames come from the exact candidate.
 
 ## License
 
