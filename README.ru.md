@@ -78,6 +78,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showAutoMergeBadge` | `true` | Показывать бейджи Auto-merge и In Queue в PR Review Workspace. |
 | `showReviewChecklist` | `true` | Показывать сворачиваемый Review Checklist и активный профиль в PR Review Workspace. |
 | `showShareGistButton` | `true` | Показывать кнопки Share as Gist в диагностике CI и предпросмотре Changelog. |
+| `showRunArtifacts` | `true` | Показывать список артефактов с размером и сроком истечения в карточке CI-запуска во вкладке Actions. |
+| `showPrStack` | `true` | Показывать полоску стека с переходами к родительскому и дочерним PR в PR Review Workspace. |
 | `guidance` | `true` | Добавлять короткий абзац о плагине в системный промпт. |
 | `guidanceText` | *(пусто)* | Заменить этот абзац своим текстом. |
 | `oauthClientId` | публичное приложение `gh` CLI | OAuth-приложение, которым пользуется `gh_auth_login`. |
@@ -99,6 +101,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_release_asset_list` | Список прикрепленных ассетов релиза с размерами и счетчиками скачиваний (только чтение). |
 | `gh_release_asset_upload` | Загрузка файла (.tgz, бинарника) в релиз (нужно `confirm: true`). |
 | `gh_release_asset_delete` | Удаление ассета по его ID (нужно `confirm: true`). |
+| `gh_release_checksums` | Потоковый расчёт SHA-256 локальных файлов и загрузка канонического `SHA256SUMS.txt` в релиз (нужно `confirm: true`). |
 | `gh_release_notes_generate` | Генерация заметок к релизу по PR и коммитам (только чтение). |
 
 `gh_release_edit` с `makeLatest: true` — тот шаг, который держит бейдж репозитория на
@@ -138,6 +141,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `pr_thread_reply` | Ответ в тред обсуждения по threadId или commentId (нужно `confirm: true`). |
 | `pr_thread_resolve` | Пометка треда ревью разрешенным или повторное открытие (нужно `confirm: true`). |
 | `gh_pr_worktree_checkout` | Загрузка головы PR (включая форки через `refs/pull/<n>/head`) в изолированный git worktree (нужно `confirm: true`). |
+| `gh_pr_stacks` | Обнаружение стеков PR (линейных и ветвящихся), циклов и сирот по base/head открытых PR (только чтение). |
+| `gh_pr_stack_sync` | Предпросмотр или обновление блока навигации стека между маркерами `<!-- dsh-stack:start/end -->`; по умолчанию `dryRun: true`, запись — с `dryRun: false` и `confirm: true`. |
+| `gh_pr_retarget` | Перенацеливание стекового PR на новую base-ветку (нужно `confirm: true`). |
 | `gh_triage_external_issues` | Сканирует внешние GitHub issue и готовит (при `sync: true` и `confirm: true` — создаёт) каноничные issue в Gitea. Доступ к Gitea берётся из DSH-креденшела или `GITEA_TOKEN`, без путей хоста. |
 | `gh_issue_mirror_sync` | Двусторонняя синхронизация комментариев и состояния между issue GitHub и Gitea (по умолчанию preview; изменения требуют `confirm: true`). |
 
@@ -205,6 +211,16 @@ Allowlist — состав `package.json → files` плюс `.gitignore`, `LICE
 | `gh_package_versions` | Версии пакета с тегами контейнера, датой создания и флагом untagged. |
 | `gh_package_version_delete` | Удалить версию пакета по id (нужно `confirm: true`; токену нужен `delete:packages`). |
 | `gh_package_prune_untagged` | По умолчанию dry-run; удаление untagged-версий старше N дней только при `dryRun: false` и `confirm: true`; тегированные версии не трогаются. |
+
+### Артефакты Actions, SBOM и Attestations
+
+| Инструмент | Что делает |
+|---|---|
+| `gh_artifact_list` | Список артефактов запуска: id, имя, размер, срок истечения и ссылка на архив (только чтение). |
+| `gh_artifact_download` | Скачивание zip-архива в абсолютную локальную директорию с лимитом `maxBytes` и без заголовка `Authorization` на редирект-хостах (нужно `confirm: true`). |
+| `gh_artifact_delete` | Удаление артефакта по id (нужно `confirm: true`). |
+| `gh_repo_sbom` | Сводка SPDX SBOM из Dependency Graph (пакеты, лицензии, экосистемы), опциональное сохранение полного JSON; 404 деградирует аккуратно (только чтение). |
+| `gh_attestations_list` | Список attestations для строгого `sha256:<64 hex>` дайджеста: predicateType, метаданные bundle и статус проверки; 404 возвращает пустой список (только чтение). |
 
 ### GitHub Gists
 

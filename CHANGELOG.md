@@ -1,3 +1,14 @@
+## 0.6.31 (2026-12-28)
+
+### Added
+- **GitHub Actions Artifacts Explorer (#173)**: `lib/tools/artifacts.js` (`listRunArtifacts`, `downloadArtifact`, `deleteArtifact`) with validated absolute `destDir`, pre-download `maxBytes` guard, expired-artifact refusal, streaming-free safe download to disk and a redirect target fetch that never receives the GitHub `Authorization` header; tools `gh_artifact_list`, `gh_artifact_download`, `gh_artifact_delete`; panel `what=run_artifacts`; artifact list with size, expiry and expired badge inside CI run cards in the Actions tab, gated by `showRunArtifacts`.
+- **Release checksums, SBOM and attestations (#174)**: streaming `computeAssetChecksums` and canonical `SHA256SUMS.txt`; `uploadReleaseChecksums` (confirm guard) and tool `gh_release_checksums`; `getRepoSbom` with SPDX package/license/ecosystem summary, optional absolute JSON save and graceful 404 degradation (`gh_repo_sbom`); `listArtifactAttestations` with strict `sha256:<64 hex>` digest validation, DSSE predicate parsing, bundle metadata/verification status and 404 empty fallback (`gh_attestations_list`); presentation hooks.
+- **Stacked PRs Manager (#175)**: `lib/tools/stacks.js` (`detectPrStacks` with linear/branching stacks, cycles and orphans; `syncStackDescriptions` with idempotent `<!-- dsh-stack:start/end -->` blocks, dryRun default, diff preview and confirm guard; `retargetStackChild` with confirm guard); tools `gh_pr_stacks`, `gh_pr_stack_sync`, `gh_pr_retarget`; compact stack navigation strip with parent/child switching in `PRReviewWorkspace`, gated by `showPrStack`.
+
+### Fixed (audit release 5)
+- `computeAssetChecksums` resolves real paths and enforces workspace containment after symlinks; `getRepoSbom` rejects symlink `saveTo` targets (#242).
+- Run artifact loading guards stale responses by `runId` so switching runs cannot overwrite the active card (#243).
+
 ## 0.6.30 (2026-12-28)
 
 ### Added

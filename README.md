@@ -79,6 +79,8 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `showAutoMergeBadge` | `true` | Show Auto-merge and In Queue badges in the PR review workspace. |
 | `showReviewChecklist` | `true` | Show the collapsible Review Checklist and active profile in the PR review workspace. |
 | `showShareGistButton` | `true` | Show Share as Gist buttons in CI diagnostics and Changelog preview. |
+| `showRunArtifacts` | `true` | Show the artifacts list with sizes and expiry inside CI run cards in the Actions tab. |
+| `showPrStack` | `true` | Show the stack navigation strip with parent and child PR links in the PR review workspace. |
 | `guidance` | `true` | Add a short paragraph about this plugin to the system prompt. |
 | `guidanceText` | *(empty)* | Replace that paragraph with your own text. |
 | `oauthClientId` | the public `gh` CLI application | OAuth application used by `gh_auth_login`. |
@@ -100,6 +102,7 @@ Requires a GitHub token in the DSH credential service. Store the token under a n
 | `gh_release_asset_list` | List release assets with sizes and download counts (read-only). |
 | `gh_release_asset_upload` | Upload a file asset (.tgz, binary) to a release (requires `confirm: true`). |
 | `gh_release_asset_delete` | Delete a release asset by ID (requires `confirm: true`). |
+| `gh_release_checksums` | Compute streaming SHA-256 checksums for local files and upload canonical `SHA256SUMS.txt` to a release (requires `confirm: true`). |
 | `gh_release_notes_generate` | Generate release notes for a tag from merged PRs and commits (read-only). |
 
 `gh_release_edit` with `makeLatest: true` is the step that keeps the repository badge on
@@ -139,6 +142,9 @@ a single confirmation cannot make those safe.
 | `pr_thread_reply` | Reply to a review discussion thread by threadId or commentId (requires `confirm: true`). |
 | `pr_thread_resolve` | Mark a review discussion thread resolved or unresolved (requires `confirm: true`). |
 | `gh_pr_worktree_checkout` | Fetch a PR head (including forks via `refs/pull/<n>/head`) into an isolated git worktree (requires `confirm: true`). |
+| `gh_pr_stacks` | Detect stacked PR chains, branching stacks, cycles and orphaned PRs from open PR base/head branches (read-only). |
+| `gh_pr_stack_sync` | Preview or update stack navigation blocks between `<!-- dsh-stack:start/end -->` markers; dryRun defaults to true, writing needs `dryRun: false` and `confirm: true`. |
+| `gh_pr_retarget` | Retarget a stacked PR to a new base branch (requires `confirm: true`). |
 | `gh_triage_external_issues` | Scan external GitHub issues and draft (or create with `sync: true` and `confirm: true`) canonical Gitea issues. Gitea access resolves from the DSH credential or `GITEA_TOKEN`, never a host path. |
 | `gh_issue_mirror_sync` | Bi-directional comment/state mirror between a GitHub issue and a Gitea issue (preview by default; mutations need `confirm: true`). |
 
@@ -199,6 +205,16 @@ forbidden even when a manifest lists them; only allowlisted product files are pu
 | `gh_package_versions` | List package versions with container tags, created date and untagged flag. |
 | `gh_package_version_delete` | Delete one package version by id (requires `confirm: true`; token needs `delete:packages`). |
 | `gh_package_prune_untagged` | Dry-run by default; delete untagged container versions older than N days only with `dryRun: false` and `confirm: true`; tagged versions are never touched. |
+
+### Actions Artifacts, SBOM and Attestations
+
+| Tool | What it does |
+|---|---|
+| `gh_artifact_list` | List workflow run artifacts with id, name, size, expiry and archive URL (read-only). |
+| `gh_artifact_download` | Download an artifact zip into an absolute local directory with `maxBytes` guard and no `Authorization` header on redirect hosts (requires `confirm: true`). |
+| `gh_artifact_delete` | Delete a workflow artifact by id (requires `confirm: true`). |
+| `gh_repo_sbom` | Summarize the SPDX SBOM from Dependency Graph (packages, licenses, ecosystems), optionally save full JSON; 404 degrades gracefully (read-only). |
+| `gh_attestations_list` | List artifact attestations for a strict `sha256:<64 hex>` subject digest with predicate type, bundle metadata and verification status; 404 returns an empty list (read-only). |
 
 ### GitHub Gists
 
@@ -362,18 +378,16 @@ exercised directly.
 
 ## Visual verification
 
-Rendered by this release candidate (0.6.30) on an isolated DSH test server and captured from
+Rendered by this release candidate (0.6.31) on an isolated DSH test server and captured from
 the real interface in the light theme:
 
-![GitHub ops 0.6.30 UI acceptance: settings switches, PR Auto-merge badges and Review Checklist, Share as Gist](media/visual-verification.png)
+![GitHub ops 0.6.31 UI acceptance: settings switches, PR stack strip, Actions run artifacts](media/visual-verification.png)
 
-What the picture shows: the settings card with `reviewPreset` and the new switches
-(`showAutoMergeBadge`, `showReviewChecklist`, `showShareGistButton`) plus installed version
-0.6.30; the PR Review Workspace with **Auto-merge** and **In Queue** badges and the expanded
-**Review Checklist** (profile `dsh-plugin · repo`, pass/warn statuses); and **Share as Gist**
-in both Changelog preview and CI diagnostics with the created secret Gist link, copied link and
-auto-dismissing toast. Panel states use demo repository/PR/CI data on the test contour; all
-frames come from the exact candidate.
+What the picture shows: the settings card with the new switches (`showRunArtifacts`, `showPrStack`)
+and installed version 0.6.31; the PR Review Workspace with the compact **Stack** strip
+(`#41 → #42 → #43`) and Parent/Child quick-switch buttons alongside the Review Checklist; and the
+Actions run card showing artifacts with size, expiry date and an `EXPIRED` badge. Panel states use
+demo repository/PR/CI data on the test contour; all frames come from the exact candidate.
 
 ## License
 

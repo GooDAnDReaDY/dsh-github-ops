@@ -76,6 +76,8 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `showAutoMergeBadge` | `true` | 在 PR 审查工作区显示 Auto-merge 和 In Queue 标记。 |
 | `showReviewChecklist` | `true` | 在 PR 审查工作区显示可折叠的 Review Checklist 与当前配置。 |
 | `showShareGistButton` | `true` | 在 CI 诊断和更新日志预览中显示 Share as Gist 按钮。 |
+| `showRunArtifacts` | `true` | 在 Actions 标签页的 CI 运行卡片中显示包含大小和过期时间的产物列表。 |
+| `showPrStack` | `true` | 在 PR 审查工作区显示包含父/子 PR 链接的栈导航条。 |
 | `guidance` | `true` | 在系统提示中加入一段关于本插件的简短说明。 |
 | `guidanceText` | *(空)* | 用自定义文本替换该说明。 |
 | `oauthClientId` | 公开的 `gh` CLI 应用 | `gh_auth_login` 使用的 OAuth 应用。 |
@@ -97,6 +99,7 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_release_asset_list` | 列出 release 关联的资源附件（大小与下载量）（只读）。 |
 | `gh_release_asset_upload` | 上传文件附件（.tgz、二进制等）至已有 release（需要 `confirm: true`）。 |
 | `gh_release_asset_delete` | 按资源 ID 删除 release 附件（需要 `confirm: true`）。 |
+| `gh_release_checksums` | 以流式方式计算本地文件的 SHA-256 并上传规范的 `SHA256SUMS.txt` 到 release（需要 `confirm: true`）。 |
 | `gh_release_notes_generate` | 根据 PR 与提交自动生成 release notes（只读）。 |
 
 `gh_release_edit` 配合 `makeLatest: true` 是保持仓库徽章指向当前版本的关键一步：之后再创建
@@ -135,6 +138,9 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `pr_thread_reply` | 按 threadId 或 commentId 回复审查主题评论（需要 `confirm: true`）。 |
 | `pr_thread_resolve` | 标记代码审查主题为已解决或重新打开（需要 `confirm: true`）。 |
 | `gh_pr_worktree_checkout` | 将 PR head（含 fork 的 `refs/pull/<n>/head`）拉取到隔离 git worktree（需要 `confirm: true`）。 |
+| `gh_pr_stacks` | 根据开放 PR 的 base/head 分支检测 PR 栈（线性与分支）、环和孤立 PR（只读）。 |
+| `gh_pr_stack_sync` | 预览或更新 `<!-- dsh-stack:start/end -->` 标记之间的栈导航块；默认 `dryRun: true`，写入需 `dryRun: false` 与 `confirm: true`。 |
+| `gh_pr_retarget` | 将栈中的 PR 重新指向新的 base 分支（需要 `confirm: true`）。 |
 | `gh_triage_external_issues` | 扫描外部 GitHub issue，并生成（`sync: true` 且 `confirm: true` 时创建）规范的 Gitea issue。Gitea 访问来源于 DSH 凭据或 `GITEA_TOKEN`，绝不读取主机路径。 |
 | `gh_issue_mirror_sync` | 在 GitHub issue 与 Gitea issue 之间双向同步评论与状态（默认仅预览；变更需要 `confirm: true`）。 |
 
@@ -201,6 +207,16 @@ dsh plugin --profile web add @goodandready/dsh-github-ops
 | `gh_package_versions` | 列出包版本，包含容器标签、创建时间与 untagged 标记。 |
 | `gh_package_version_delete` | 按 id 删除包版本（需要 `confirm: true`；令牌需要 `delete:packages`）。 |
 | `gh_package_prune_untagged` | 默认 dry-run；仅在 `dryRun: false` 且 `confirm: true` 时删除超过 N 天的 untagged 容器版本；绝不删除带标签的版本。 |
+
+### Actions 产物、SBOM 与 Attestations
+
+| 工具 | 作用 |
+|---|---|
+| `gh_artifact_list` | 列出工作流运行的产物：id、名称、大小、过期时间与归档链接（只读）。 |
+| `gh_artifact_download` | 将产物 zip 下载到绝对本地目录，带 `maxBytes` 限制，且重定向主机不发送 `Authorization` 头（需要 `confirm: true`）。 |
+| `gh_artifact_delete` | 按 id 删除工作流产物（需要 `confirm: true`）。 |
+| `gh_repo_sbom` | 汇总 Dependency Graph 的 SPDX SBOM（包、许可证、生态），可选保存完整 JSON；404 优雅降级（只读）。 |
+| `gh_attestations_list` | 针对严格的 `sha256:<64 hex>` 摘要列出 attestations：predicateType、bundle 元数据与验证状态；404 返回空列表（只读）。 |
 
 ### GitHub Gists
 
